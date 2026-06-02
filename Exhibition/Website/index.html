@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamShield | AI-Powered Exam Proctoring System</title>
+    <meta name="description"
+        content="ExamShield: AI-powered exam proctoring with YOLOv8 object detection and ESP32 IoT integration. Developed at Sejong University.">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="nav-logo">🛡️ ExamShield</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#detection">Detection</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#cameras">Cameras</a></li>
+                <li><a href="#iot">IoT</a></li>
+                <li><a href="#install">Install</a></li>
+                <li><a href="#team">Team</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="section hero-section">
+        <div class="hero-content">
+            <div class="hero-badge">🎓 Sejong University Research Project</div>
+            <h1 class="hero-title">ExamShield</h1>
+            <p class="hero-subtitle">AI-Powered Exam Proctoring System with IoT Integration</p>
+            <div class="hero-stats">
+                <div class="stat"><span class="stat-value">5</span><span class="stat-label">Detection Classes</span>
+                </div>
+                <div class="stat"><span class="stat-value">16</span><span class="stat-label">Max Cameras</span></div>
+                <div class="stat"><span class="stat-value">30</span><span class="stat-label">FPS Target</span></div>
+                <div class="stat"><span class="stat-value">2</span><span class="stat-label">IoT Protocols</span></div>
+            </div>
+            <div class="hero-badges">
+                <span class="tech-badge">Python 3.8+</span>
+                <span class="tech-badge">YOLOv8</span>
+                <span class="tech-badge">OpenCV</span>
+                <span class="tech-badge">PyTorch</span>
+                <span class="tech-badge">ESP32</span>
+            </div>
+            <a href="#features" class="cta-button">Explore Features ↓</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+        <div class="container">
+            <h2 class="section-title">Smart Features</h2>
+            <p class="section-subtitle">Built for reliability, scalability, and real-time performance.</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🧵</div>
+                    <h3>Threaded Capture</h3>
+                    <p>Zero frame lag with background processing for smooth real-time monitoring.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>Person Tracking</h3>
+                    <p>Centroid-based multi-student tracking to identify individuals per camera.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Alert Management</h3>
+                    <p>Cooldown periods, photo limits, and spacing control to prevent false positives.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Risk Scoring</h3>
+                    <p>Priority-weighted confidence analysis for intelligent threat assessment.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Session Reports</h3>
+                    <p>Comprehensive CSV logs and summary reports for post-exam review.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3>Video Analysis</h3>
+                    <p>Process pre-recorded exam footage for post-exam integrity checks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Section -->
+    <section id="detection" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Detection Capabilities</h2>
+            <p class="section-subtitle">Custom-trained YOLOv8 model with 5 cheating detection classes.</p>
+            <div class="detection-table-wrapper">
+                <table class="detection-table">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Priority</th>
+                            <th>Description</th>
+                            <th>Threshold</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="icon">📱</span> Phone</td>
+                            <td><span class="priority critical">Critical</span></td>
+                            <td>Mobile phone usage during exam</td>
+                            <td class="threshold">45%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="icon">🎧</span> Earphone</td>
+                            <td><span class="priority critical">Critical</span></td>
+                            <td>Earbuds/headphones (requires 3+ detections)</td>
+                            <td class="threshold">30%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="icon">⌚</span> Smartwatch</td>
+                            <td><span class="priority high">High</span></td>
+                            <td>Wearable device detection</td>
+                            <td class="threshold">50%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="icon">🔄</span> Head Rotation</td>
+                            <td><span class="priority high">High</span></td>
+                            <td>Suspicious head movement (sustained 5s)</td>
+                            <td class="threshold">55%</td>
+                        </tr>
+                        <tr>
+                            <td><span class="icon">📄</span> Paper Passing</td>
+                            <td><span class="priority medium">Medium</span></td>
+                            <td>Paper exchange between students</td>
+                            <td class="threshold">60%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="model-info">
+                <h4>Model Specifications</h4>
+                <ul>
+                    <li><strong>Architecture:</strong> YOLOv8s (Small)</li>
+                    <li><strong>Size:</strong> 22.6 MB</li>
+                    <li><strong>Path:</strong> <code>runs/detect/examshield_yolov8s/weights/best.pt</code></li>
+                    <li><strong>Training:</strong> Roboflow + Custom Dataset</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="section">
+        <div class="container">
+            <h2 class="section-title">System Architecture</h2>
+            <p class="section-subtitle">End-to-end pipeline from camera to alert.</p>
+            <div class="architecture-diagram">
+                <div class="arch-row">
+                    <div class="arch-box camera">📷 Camera Feed</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box process">🧵 Threaded Capture</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box process">📦 Frame Queue</div>
+                </div>
+                <div class="arch-connector">↓</div>
+                <div class="arch-row">
+                    <div class="arch-box ai">🤖 YOLOv8 Model</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box ai">🎯 Object Detection</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box ai">👥 Person Tracking</div>
+                </div>
+                <div class="arch-connector">↓</div>
+                <div class="arch-row">
+                    <div class="arch-box analyze">📈 Student Analyzer</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box analyze">⚠️ Risk Scoring</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box alert">🚨 Alert Trigger</div>
+                </div>
+                <div class="arch-connector">↓</div>
+                <div class="arch-row">
+                    <div class="arch-box output">📸 Capture Photo</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box output">📋 CSV Logging</div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box output">📊 Session Report</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Camera Section -->
+    <section id="cameras" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Multi-Camera Modes</h2>
+            <p class="section-subtitle">Scalable from single camera to enterprise deployment.</p>
+            <div class="camera-modes">
+                <div class="camera-card">
+                    <div class="camera-count">1</div>
+                    <h3>Standard Mode</h3>
+                    <p class="camera-file"><code>main.py</code></p>
+                    <p>Single camera with full features. Best for individual monitoring, testing, and development.</p>
+                </div>
+                <div class="camera-card featured">
+                    <div class="camera-count">4</div>
+                    <h3>Pro Mode</h3>
+                    <p class="camera-file"><code>Main_Pro.py</code></p>
+                    <p>4 independent cameras. Best for small exam halls with multiple angle coverage.</p>
+                </div>
+                <div class="camera-card">
+                    <div class="camera-count">16</div>
+                    <h3>Enterprise Mode</h3>
+                    <p class="camera-file"><code>main_Enterprise.py</code></p>
+                    <p>Up to 16 cameras with optimized performance. Best for large exam halls and university-scale
+                        deployments.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IoT Section -->
+    <section id="iot" class="section">
+        <div class="container">
+            <h2 class="section-title">IoT Integration</h2>
+            <p class="section-subtitle">ESP32-based environmental monitoring for complete security.</p>
+            <div class="iot-grid">
+                <div class="iot-card">
+                    <div class="iot-icon">📶</div>
+                    <h3>BLE Scanner</h3>
+                    <p>Detects Bluetooth-enabled devices (phones, earbuds, smartwatches) in the exam room.</p>
+                    <div class="iot-tech">
+                        <code>ESP32</code> <code>UDP Stream</code> <code>ble.ino</code>
+                    </div>
+                </div>
+                <div class="iot-card">
+                    <div class="iot-icon">📡</div>
+                    <h3>WiFi Sniffer</h3>
+                    <p>Monitors WiFi probe requests to detect hidden devices attempting to connect.</p>
+                    <div class="iot-tech">
+                        <code>ESP32</code> <code>TCP Stream</code> <code>wifi.ino</code>
+                    </div>
+                </div>
+                <div class="iot-card">
+                    <div class="iot-icon">🖥️</div>
+                    <h3>Monitor GUI</h3>
+                    <p>Unified interface displaying BLE and WiFi detections with real-time alerts.</p>
+                    <div class="iot-tech">
+                        <code>Python</code> <code>tkinter</code> <code>esp32_monitor_gui.py</code>
+                    </div>
+                </div>
+            </div>
+            <div class="iot-setup">
+                <h4>ESP32 Setup Example</h4>
+                <pre><code>// Update WiFi credentials in ble.ino (lines 14-15)
+const char* ssid = "Your-WiFi-SSID";
+const char* password = "Your-WiFi-Password";
+
+// Update laptop IP (line 19)
+const char* targetIP = "192.168.1.100";  // Your computer's IP</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Installation Section -->
+    <section id="install" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Quick Installation</h2>
+            <p class="section-subtitle">Get up and running in minutes.</p>
+            <div class="install-steps">
+                <div class="install-step">
+                    <div class="step-number">1</div>
+                    <h3>Clone Repository</h3>
+                    <pre><code>git clone https://github.com/MORSHEDMDMONOARUL/ExamShield.git
+cd ExamShield</code></pre>
+                </div>
+                <div class="install-step">
+                    <div class="step-number">2</div>
+                    <h3>Create Virtual Environment</h3>
+                    <pre><code># Create venv
+python -m venv .venv
+
+# Activate (Windows)
+.venv\Scripts\activate
+
+# Activate (Linux/Mac)
+source .venv/bin/activate</code></pre>
+                </div>
+                <div class="install-step">
+                    <div class="step-number">3</div>
+                    <h3>Install Dependencies</h3>
+                    <pre><code>pip install -r requirements.txt</code></pre>
+                </div>
+                <div class="install-step">
+                    <div class="step-number">4</div>
+                    <h3>Run ExamShield</h3>
+                    <pre><code>python src/main.py</code></pre>
+                </div>
+            </div>
+            <div class="dependencies">
+                <h4>Key Dependencies</h4>
+                <div class="dep-list">
+                    <span class="dep">ultralytics==8.3.229</span>
+                    <span class="dep">opencv-python==4.12.0.88</span>
+                    <span class="dep">torch==2.9.1</span>
+                    <span class="dep">numpy==2.2.6</span>
+                    <span class="dep">psutil==7.1.3</span>
+                    <span class="dep">Pillow==12.0.0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="section">
+        <div class="container">
+            <h2 class="section-title">The Team</h2>
+            <p class="section-subtitle">Built with passion at Sejong University.</p>
+            <div class="team-grid">
+                <div class="team-card lead">
+                    <div class="team-avatar">👨‍💻</div>
+                    <h3>Morshed MD Monoarul</h3>
+                    <p class="team-role">Lead Developer</p>
+                    <p class="team-contributions">AI/ML development, multi-camera system, ESP32 GUI, system
+                        architecture, documentation.</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">⚡</div>
+                    <h3>Miraj MD Mejbah Hossain</h3>
+                    <p class="team-role">IoT Developer</p>
+                    <p class="team-contributions">BLE scanner, WiFi sniffer, ESP32 firmware development.</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">🤖</div>
+                    <h3>Manish</h3>
+                    <p class="team-role">AI Contributor</p>
+                    <p class="team-contributions">Model training in Roboflow, dataset photos, data annotation.</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">🤖</div>
+                    <h3>Iksa</h3>
+                    <p class="team-role">AI Contributor</p>
+                    <p class="team-contributions">Model training in Roboflow, dataset photos, data annotation.</p>
+                </div>
+            </div>
+            <div class="acknowledgments">
+                <h4>Acknowledgments</h4>
+                <p>Special thanks to <strong>Sejong University</strong> for project supervision and resources.</p>
+                <div class="tech-credits">
+                    <a href="https://github.com/ultralytics/ultralytics">Ultralytics YOLOv8</a>
+                    <a href="https://opencv.org/">OpenCV</a>
+                    <a href="https://www.espressif.com/">Espressif ESP32</a>
+                    <a href="https://pytorch.org/">PyTorch</a>
+                    <a href="https://roboflow.com/">Roboflow</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">🛡️ ExamShield</div>
+                <p>© 2025 Sejong University. All Rights Reserved.</p>
+                <p>Licensed under MIT License</p>
+                <div class="footer-links">
+                    <a href="https://github.com/MORSHEDMDMONOARUL/ExamShield">GitHub</a>
+                    <a href="../Presentation/index.html">Presentation</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

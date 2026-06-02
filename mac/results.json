@@ -1,0 +1,272 @@
+[
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:53:45.319265",
+    "event_type": "Forbidden window open in background: Telegram",
+    "details": "Forbidden window open in background: Telegram",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:53:47.326587",
+    "event_type": "Forbidden app running in background: telegram",
+    "details": "Forbidden app running in background: telegram",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:53:51.612156",
+    "event_type": "Forbidden URL open in browser: https://claude.ai/chat/716a19b7-8a0a-490f-ae4f-3f6e00d3d06c",
+    "details": "Forbidden URL open in browser: https://claude.ai/chat/716a19b7-8a0a-490f-ae4f-3f6e00d3d06c",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:53:57.549134",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 12,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:31.802036",
+    "event_type": "Forbidden window open in background: Telegram",
+    "details": "Forbidden window open in background: Telegram",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:31.904060",
+    "event_type": "Forbidden app running in background: telegram",
+    "details": "Forbidden app running in background: telegram",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:31.904107",
+    "event_type": "Forbidden URL open in browser: https://claude.ai/chat/716a19b7-8a0a-490f-ae4f-3f6e00d3d06c",
+    "details": "Forbidden URL open in browser: https://claude.ai/chat/716a19b7-8a0a-490f-ae4f-3f6e00d3d06c",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:37.684364",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 12,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:45.809886",
+    "event_type": "Forbidden window actively used: Telegram @ \u041c\u0430\u0440\u0438\u043d\u0430 - Telegram",
+    "details": "Forbidden window actively used: Telegram @ \u041c\u0430\u0440\u0438\u043d\u0430 - Telegram",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 17,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:50.444924",
+    "event_type": "Paste via right-click detected",
+    "details": "Paste via right-click detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 19,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:50.593910",
+    "event_type": "Forbidden window actively used: Telegram",
+    "details": "Forbidden window actively used: Telegram",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 24,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:51.083068",
+    "event_type": "Paste via right-click detected",
+    "details": "Paste via right-click detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 26,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:51.801169",
+    "event_type": "Copy detected (right-click / context menu / other)",
+    "details": "Copy detected (right-click / context menu / other)",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 27,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:54:51.973089",
+    "event_type": "Forbidden window actively used: Telegram @ \u041c\u0430\u0440\u0438\u043d\u0430 - Telegram",
+    "details": "Forbidden window actively used: Telegram @ \u041c\u0430\u0440\u0438\u043d\u0430 - Telegram",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 32,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:55:05.365409",
+    "event_type": "Paste detected (outside exam page)",
+    "details": "Paste detected (outside exam page)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 37,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:55:21.661188",
+    "event_type": "Paste detected (outside exam page)",
+    "details": "Paste detected (outside exam page)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 42,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:56:32.980600",
+    "event_type": "Forbidden window actively used: ExamShield project notes - Claude - Google Chrome - Marina - Google Chrome",
+    "details": "Forbidden window actively used: ExamShield project notes - Claude - Google Chrome - Marina - Google Chrome",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 47,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:56:38.956405",
+    "event_type": "Forbidden window actively used: Claude - High memory usage - 948 MB - Google Chrome - Marina - Google Chrome",
+    "details": "Forbidden window actively used: Claude - High memory usage - 948 MB - Google Chrome - Marina - Google Chrome",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 52,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:56:39.205928",
+    "event_type": "Forbidden URL open in browser: https://claude.ai/new",
+    "details": "Forbidden URL open in browser: https://claude.ai/new",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 57,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:56:44.810781",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 60,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:56:51.847901",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 62,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:57:20.244354",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 64,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:58:18.304107",
+    "event_type": "Forbidden window open in background: Telegram",
+    "details": "Forbidden window open in background: Telegram",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:58:20.267449",
+    "event_type": "Forbidden app running in background: telegram",
+    "details": "Forbidden app running in background: telegram",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:58:24.585520",
+    "event_type": "Forbidden URL open in browser: https://claude.ai/new",
+    "details": "Forbidden URL open in browser: https://claude.ai/new",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T15:58:26.228582",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 12,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "23012857",
+    "timestamp": "2026-04-10T16:00:27.899727",
+    "event_type": "Forbidden window open in background: Telegram",
+    "details": "Forbidden window open in background: Telegram",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 15,
+    "risk_level": "HIGH"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:07.532236",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:12.561781",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:25.653179",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:30.680756",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  }
+]

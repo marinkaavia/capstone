@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Professor Account · ExamShield</title>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("examshield-theme") === "light") {
+            document.documentElement.setAttribute("data-theme", "light");
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.04);
+        --panel-2: rgba(255, 255, 255, 0.06);
+        --text: #d7e2f3;
+        --muted: rgba(215, 226, 243, 0.7);
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #00e5ff;
+        --accent-2: rgba(0, 229, 255, 0.18);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/examshield-theme.css" />
+  </head>
+  <body class="login-page">
+    <div class="login-topbar">
+      <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
+        <span data-theme-icon>☀️</span>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>Create account</h1>
+        <p>Register as a professor to manage exams and monitoring</p>
+      </div>
+
+      <form class="login-form" method="post" action="{{ url_for('professor_register_post') }}">
+        {% if error %}
+        <div class="login-error" role="alert">{{ error }}</div>
+        {% endif %}
+        <div class="login-field">
+          <label for="display_name">Display name</label>
+          <input id="display_name" name="display_name" type="text" autocomplete="name" placeholder="Dr. Smith" />
+        </div>
+
+        <div class="login-field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            pattern="[a-zA-Z0-9_]{3,32}"
+            title="3–32 characters: letters, numbers, underscore"
+            placeholder="prof_smith"
+          />
+        </div>
+
+        <div class="login-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="6" />
+        </div>
+
+        <div class="login-field">
+          <label for="password_confirm">Confirm password</label>
+          <input
+            id="password_confirm"
+            name="password_confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="6"
+          />
+        </div>
+
+        <button type="submit" class="login-submit">Create account</button>
+      </form>
+
+      <p class="login-footer-link">
+        Already have an account? <a href="{{ url_for('professor_login_get') }}">Sign in</a>
+      </p>
+    </div>
+
+    <script src="/static/js/examshield-theme.js"></script>
+  </body>
+</html>

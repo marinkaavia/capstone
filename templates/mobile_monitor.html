@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Monitor — ExamShield</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #000; color: #e8e8ff; font-family: system-ui, sans-serif; }
+      #cam {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+      }
+      #hud {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #666;
+        margin-right: 8px;
+        display: inline-block;
+      }
+      .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+      .dot.bad { background: #ef4444; }
+      #banner {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 3;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+        background: rgba(30, 0, 0, 0.92);
+        border-top: 3px solid #f87171;
+        font-size: 1rem;
+        font-weight: 700;
+        text-align: center;
+      }
+      body.alert-active {
+        animation: flashred 0.45s ease-in-out 3;
+      }
+      @keyframes flashred {
+        0%, 100% { background: #000; }
+        50% { background: #450a0a; }
+      }
+    </style>
+  </head>
+  <body>
+    <video id="cam" playsinline autoplay muted></video>
+    <div id="hud">
+      <div><span id="dot" class="dot"></span><span id="st">Connecting…</span></div>
+      <div id="sidLabel" style="font-size:0.85rem;opacity:0.85"></div>
+    </div>
+    <div id="banner"></div>
+    <script>
+      const sid = (localStorage.getItem("examshield_student_id") || "").trim();
+      if (!sid) window.location.href = "/mobile/login";
+      document.getElementById("sidLabel").textContent = sid;
+
+      const dot = document.getElementById("dot");
+      const st = document.getElementById("st");
+      const banner = document.getElementById("banner");
+
+      async function startCam() {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false,
+          });
+          document.getElementById("cam").srcObject = stream;
+        } catch (e) {
+          st.textContent = "Camera blocked";
+          dot.classList.add("bad");
+        }
+      }
+
+      let wakeLock = null;
+      async function lockScreen() {
+        try {
+          if (navigator.wakeLock && navigator.wakeLock.request) {
+            wakeLock = await navigator.wakeLock.request("screen");
+          }
+        } catch (_) {}
+      }
+
+      const socket = io({ transports: ["websocket", "polling"] });
+
+      socket.on("connect", () => {
+        dot.classList.add("ok");
+        st.textContent = "Connected";
+        socket.emit("join", { student_id: sid });
+      });
+
+      socket.on("disconnect", () => {
+        dot.classList.remove("ok");
+        dot.classList.add("bad");
+        st.textContent = "Disconnected";
+      });
+
+      socket.on("joined_room", () => {
+        st.textContent = "Live · alerts on";
+      });
+
+      const SERVER_OVERLAY_MIN_MS = 4000;
+      const SERVER_SOUND_VIB_COOLDOWN_MS = 5000;
+      let bannerHideAfter = 0;
+      let bannerTimer = null;
+      let lastSrvSound = 0;
+      let lastSrvVib = 0;
+
+      function logMon(tag, detail) {
+        try {
+          console.info("[mobile-monitor]", tag, detail || "");
+        } catch (_) {}
+      }
+
+      function armBannerHide() {
+        clearTimeout(bannerTimer);
+        const ms = bannerHideAfter - Date.now();
+        bannerTimer = setTimeout(() => {
+          banner.style.display = "none";
+          bannerTimer = null;
+        }, Math.max(200, ms));
+      }
+
+      function playShortBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.value = 620;
+          o.type = "sine";
+          g.gain.setValueAtTime(0.045, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          o.start();
+          o.stop(ctx.currentTime + 0.2);
+        } catch (e) {
+          logMon("sound_error", String(e));
+        }
+      }
+
+      socket.on("critical_alert", (msg) => {
+        const typ = String((msg && msg.type) || "").toUpperCase();
+        logMon("critical_alert_received", { type: typ, tier: msg && msg.severity_tier });
+
+        const now = Date.now();
+        bannerHideAfter = Math.max(bannerHideAfter, now + SERVER_OVERLAY_MIN_MS);
+        document.body.classList.add("alert-active");
+        setTimeout(() => document.body.classList.remove("alert-active"), SERVER_OVERLAY_MIN_MS + 400);
+
+        const text =
+          (msg && (msg.display_description || msg.message || msg.type)) || "Integrity alert";
+        const head = (msg && msg.display_title && String(msg.display_title).trim()) || typ.replace(/_/g, " ");
+        banner.textContent = head + " — " + text;
+        banner.style.display = "block";
+        armBannerHide();
+
+        if ("vibrate" in navigator) {
+          if (now - lastSrvVib >= SERVER_SOUND_VIB_COOLDOWN_MS) {
+            lastSrvVib = now;
+            navigator.vibrate([200, 100, 200]);
+            logMon("vibrate_triggered", { type: typ });
+          } else {
+            logMon("vibrate_suppressed_cooldown", {
+              type: typ,
+              msLeft: SERVER_SOUND_VIB_COOLDOWN_MS - (now - lastSrvVib),
+            });
+          }
+        } else {
+          logMon("vibrate_unsupported", { type: typ });
+        }
+
+        if (now - lastSrvSound >= SERVER_SOUND_VIB_COOLDOWN_MS) {
+          lastSrvSound = now;
+          playShortBeep();
+          logMon("sound_played", { type: typ });
+        } else {
+          logMon("sound_suppressed_cooldown", {
+            type: typ,
+            msLeft: SERVER_SOUND_VIB_COOLDOWN_MS - (now - lastSrvSound),
+          });
+        }
+      });
+
+      setInterval(() => {
+        fetch("/api/exam/active", { cache: "no-store" }).catch(() => {});
+      }, 5000);
+
+      startCam();
+      lockScreen();
+    </script>
+  </body>
+</html>

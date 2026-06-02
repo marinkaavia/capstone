@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamShield | AI-Powered Exam Proctoring</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+</head>
+
+<body>
+
+    <canvas id="webgl"></canvas>
+
+    <div id="presentation-container">
+
+        <!-- Scene 1: Hero / Title -->
+        <div class="scene active" id="scene-1" data-bg="assets/prof_scene1.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper center-content">
+                <div class="text-block center-text">
+                    <div class="badge animate-badge">🛡️ Sejong University Project</div>
+                    <h1 class="animate-title main-title">ExamShield</h1>
+                    <p class="animate-desc tagline">AI-Powered Exam Proctoring with IoT Integration</p>
+                    <div class="tech-badges animate-badges">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">YOLOv8</span>
+                        <span class="tech-badge">OpenCV</span>
+                        <span class="tech-badge">ESP32</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 2: Detection Capabilities -->
+        <div class="scene" id="scene-2" data-bg="assets/scene_detection.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper">
+                <div class="text-block info-card">
+                    <h2 class="animate-title">Detection<br>Capabilities</h2>
+                    <div class="feature-list animate-list">
+                        <div class="feature-item"><span class="icon">📱</span> Phone Detection <span
+                                class="conf">45%</span></div>
+                        <div class="feature-item"><span class="icon">🎧</span> Earphone Detection <span
+                                class="conf">30%</span></div>
+                        <div class="feature-item"><span class="icon">⌚</span> Smartwatch Detection <span
+                                class="conf">50%</span></div>
+                        <div class="feature-item"><span class="icon">🔄</span> Head Rotation <span
+                                class="conf">55%</span></div>
+                        <div class="feature-item"><span class="icon">📄</span> Paper Passing <span
+                                class="conf">60%</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 3: Multi-Camera -->
+        <div class="scene" id="scene-3" data-bg="assets/prof_scene2.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper right-align">
+                <div class="text-block">
+                    <h2 class="animate-title">Multi-Camera<br>Support</h2>
+                    <div class="stats-grid animate-stats">
+                        <div class="stat-box"><span class="stat-num">1</span><span class="stat-label">Standard
+                                Mode</span></div>
+                        <div class="stat-box"><span class="stat-num">4</span><span class="stat-label">Pro Mode</span>
+                        </div>
+                        <div class="stat-box"><span class="stat-num">16</span><span class="stat-label">Enterprise
+                                Mode</span></div>
+                    </div>
+                    <p class="animate-desc">Scalable from single camera to university-wide deployment.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 4: IoT Integration -->
+        <div class="scene" id="scene-4" data-bg="assets/scene_iot.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper">
+                <div class="text-block">
+                    <h2 class="animate-title">IoT<br>Integration</h2>
+                    <p class="animate-desc">ESP32-based environmental monitoring for complete security.</p>
+                    <div class="iot-features animate-list">
+                        <div class="iot-item"><span class="iot-icon">📶</span> BLE Scanner</div>
+                        <div class="iot-item"><span class="iot-icon">📡</span> WiFi Sniffer</div>
+                        <div class="iot-item"><span class="iot-icon">🔔</span> Real-time Alerts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 5: Analytics Dashboard -->
+        <div class="scene" id="scene-5" data-bg="assets/prof_scene3.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper right-align">
+                <div class="text-block">
+                    <h2 class="animate-title">Real-Time<br>Analytics</h2>
+                    <p class="animate-desc">Comprehensive reporting and intelligent alerting.</p>
+                    <div class="feature-list animate-list">
+                        <div class="feature-item"><span class="icon">📊</span> Session Reports</div>
+                        <div class="feature-item"><span class="icon">📸</span> Auto Photo Capture</div>
+                        <div class="feature-item"><span class="icon">⚡</span> GPU Accelerated</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 6: Team / Credits -->
+        <div class="scene" id="scene-6" data-bg="assets/scene_team.png">
+            <div class="bg-layer"></div>
+            <div class="content-wrapper center-content">
+                <div class="text-block center-text">
+                    <h2 class="animate-title">The Team</h2>
+                    <div class="team-grid animate-team">
+                        <div class="team-member"><span class="role">Lead Developer</span><span class="name">Morshed MD
+                                Monoarul</span></div>
+                        <div class="team-member"><span class="role">IoT Developer</span><span class="name">Miraj MD
+                                Mejbah Hossain</span></div>
+                        <div class="team-member"><span class="role">AI Contributor</span><span
+                                class="name">Manish</span></div>
+                        <div class="team-member"><span class="role">AI Contributor</span><span class="name">Iksa</span>
+                        </div>
+                    </div>
+                    <p class="animate-desc copyright">© 2025 Sejong University. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global UI -->
+        <div class="ui-overlay">
+            <div class="logo">ExamShield <span class="highlight">Enterprise</span></div>
+            <div class="timeline">
+                <div class="timeline-bar"></div>
+            </div>
+            <div class="slide-indicator">01 / 06</div>
+        </div>
+    </div>
+
+    <script src="three_background.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

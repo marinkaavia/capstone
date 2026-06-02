@@ -1,0 +1,782 @@
+[
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:07.532236",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:12.561781",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:25.653179",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:42:30.680756",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:50:02.155456",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:50:17.258226",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:50:20.291530",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:50:31.381291",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 8,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T16:50:38.417971",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 11,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:23:53.563340",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:24:12.993141",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:24:18.244127",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:24:34.528750",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:29:30.224556",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:29:45.724262",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:29:50.162398",
+    "event_type": "Forbidden window actively used: Telegram (4826)",
+    "details": "Forbidden window actively used: Telegram (4826)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 8,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:29:55.409333",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 11,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:30:01.393505",
+    "event_type": "Paste detected",
+    "details": "Paste detected",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 14,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:30:01.624141",
+    "event_type": "Paste outside exam page",
+    "details": "Paste outside exam page",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 17,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:30:12.605071",
+    "event_type": "Paste detected",
+    "details": "Paste detected",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 20,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:30:12.803704",
+    "event_type": "Paste outside exam page",
+    "details": "Paste outside exam page",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 23,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:31:25.340448",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:31:30.651163",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:31:42.029382",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:31:45.366489",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:31:56.637467",
+    "event_type": "Forbidden window actively used: Telegram (4830)",
+    "details": "Forbidden window actively used: Telegram (4830)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 14,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:32:01.901667",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 17,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:32:38.429733",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 20,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:32:53.859892",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 23,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:33:34.352498",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 26,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:33:43.597894",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 28,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:34:48.591581",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:34:53.820601",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:35:04.195673",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:40:37.442795",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:40:45.136672",
+    "event_type": "Copy detected (right-click / context menu / other)",
+    "details": "Copy detected (right-click / context menu / other)",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 2,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:40:46.784564",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 5,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:40:47.970692",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:40:53.875138",
+    "event_type": "Copy detected (right-click / context menu / other)",
+    "details": "Copy detected (right-click / context menu / other)",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 8,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:41:41.462081",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:41:46.691031",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:41:56.090948",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:41:59.360295",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:09.624354",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 11,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:12.641842",
+    "event_type": "Copy detected (right-click / context menu / other)",
+    "details": "Copy detected (right-click / context menu / other)",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 12,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:14.865643",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 15,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:18.360647",
+    "event_type": "Copy detected (right-click / context menu / other)",
+    "details": "Copy detected (right-click / context menu / other)",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 16,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:30.210441",
+    "event_type": "Forbidden window actively used: Telegram (4834)",
+    "details": "Forbidden window actively used: Telegram (4834)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 21,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "001",
+    "timestamp": "2026-03-27T17:42:35.550485",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 24,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T16:38:02.924519",
+    "event_type": "Forbidden window open in background: Telegram (4612)",
+    "details": "Forbidden window open in background: Telegram (4612)",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 3,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T16:38:02.948562",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T16:38:03.134593",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 5,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013427",
+    "timestamp": "2026-04-03T17:49:23.297505",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013427",
+    "timestamp": "2026-04-03T17:49:23.547400",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 2,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013427",
+    "timestamp": "2026-04-03T17:49:32.734162",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 5,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013427",
+    "timestamp": "2026-04-03T17:49:37.907487",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T17:51:23.839267",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T17:51:24.137947",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 2,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-03T17:51:40.435877",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 4,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:40:18.839945",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:40:18.912528",
+    "event_type": "Forbidden AI extension installed: Claude",
+    "details": "Forbidden AI extension installed: Claude",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:40:19.161217",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:40:31.391731",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:40:46.734456",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 12,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:41:57.147805",
+    "event_type": "Forbidden AI extension installed: Claude",
+    "details": "Forbidden AI extension installed: Claude",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 5,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:41:57.172813",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:41:57.426052",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:48:46.682943",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 1,
+    "risk_level": "LOW"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:48:46.707931",
+    "event_type": "Forbidden AI extension installed: Claude",
+    "details": "Forbidden AI extension installed: Claude",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013127",
+    "timestamp": "2026-04-06T14:48:46.909513",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:49:43.197436",
+    "event_type": "Forbidden AI extension installed: Claude",
+    "details": "Forbidden AI extension installed: Claude",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 5,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:49:43.219493",
+    "event_type": "Forbidden app running in background: kakaotalk.exe",
+    "details": "Forbidden app running in background: kakaotalk.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 6,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:49:43.568773",
+    "event_type": "Forbidden app running in background: telegram.exe",
+    "details": "Forbidden app running in background: telegram.exe",
+    "points": 1,
+    "source": "screen",
+    "risk_score": 7,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:50:06.977617",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 9,
+    "risk_level": "MEDIUM"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:50:15.250299",
+    "event_type": "Forbidden window actively used: Telegram (4003)",
+    "details": "Forbidden window actively used: Telegram (4003)",
+    "points": 5,
+    "source": "screen",
+    "risk_score": 14,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:50:16.231122",
+    "event_type": "Forbidden window open in background: Telegram (4003)",
+    "details": "Forbidden window open in background: Telegram (4003)",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 17,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:50:18.560027",
+    "event_type": "Away from exam page for 5+ seconds",
+    "details": "Away from exam page for 5+ seconds",
+    "points": 3,
+    "source": "screen",
+    "risk_score": 20,
+    "risk_level": "HIGH"
+  },
+  {
+    "student_id": "22013245",
+    "timestamp": "2026-04-06T14:50:39.911080",
+    "event_type": "Rapid window switching detected",
+    "details": "Rapid window switching detected",
+    "points": 2,
+    "source": "screen",
+    "risk_score": 22,
+    "risk_level": "HIGH"
+  }
+]

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>ExamShield Mobile Monitor</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: rgba(0, 217, 255, 0.1);
+      padding: 15px 20px;
+      border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+    }
+    .header h1 { font-size: 20px; color: #00d9ff; margin-bottom: 5px; }
+
+    .status-indicator { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #aaa; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff4757; box-shadow: 0 0 10px rgba(255,71,87,.5); transition: background .3s; }
+    .status-dot.active { background: #2ed573; box-shadow: 0 0 10px rgba(46,213,115,.5); }
+
+    .main-content { flex: 1; display: flex; flex-direction: column; padding: 20px; }
+
+    .login-section, .monitoring-section { display: none; }
+    .login-section.active, .monitoring-section.active { display: block; }
+
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; color: #00d9ff; font-weight: 500; }
+    .input-group input {
+      width: 100%; padding: 12px 16px;
+      background: rgba(255,255,255,.1); border: 2px solid rgba(0,217,255,.3);
+      border-radius: 8px; color: #fff; font-size: 16px;
+    }
+    .input-group input:focus { outline: none; border-color: #00d9ff; }
+
+    .btn {
+      width: 100%; padding: 14px 20px;
+      background: linear-gradient(135deg, #00d9ff 0%, #0088cc 100%);
+      border: none; border-radius: 8px; color: #fff;
+      font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .2s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn + .btn { margin-top: 12px; }
+
+    .video-container {
+      position: relative; width: 100%;
+      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 20px;
+    }
+    #videoPreview { width: 100%; height: auto; display: block; }
+    #canvas { display: none; }
+
+    .alert-banner {
+      padding: 12px 16px;
+      background: rgba(255,71,87,.2); border: 2px solid #ff4757;
+      border-radius: 8px; margin-bottom: 20px; display: none;
+    }
+    .alert-banner.show { display: block; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.6; } }
+
+    .info-panel { background: rgba(255,255,255,.05); border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+
+    #aiDebugOverlay {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #cfe;
+      background: rgba(0, 30, 40, 0.88);
+      border: 1px solid rgba(0, 217, 255, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      max-height: 120px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    #aiDebugOverlay.show { display: block; }
+
+    #streamDebugPanel {
+      position: fixed;
+      bottom: 12px;
+      right: 10px;
+      z-index: 1500;
+      max-width: min(420px, 92vw);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.4;
+      color: #d8fff0;
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(0, 255, 200, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      pointer-events: none;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #aaa; font-size: 14px; }
+    .info-value { color: #fff; font-weight: 500; }
+
+    .qr-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.95);
+      display: none; z-index: 1000; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .qr-overlay.active { display: flex; }
+    #qrVideo { width: 100%; max-width: 480px; border-radius: 8px; }
+    .btn-close-qr {
+      position: absolute; top: 20px; right: 20px;
+      background: #ff4757; color: #fff; border: none;
+      padding: 10px 20px; border-radius: 8px; font-size: 16px; cursor: pointer;
+    }
+
+    /* Server / AI pipeline alert — full-viewport red pulse */
+    body.pipeline-alert-active {
+      animation: pipelineRedPulse 0.45s ease-in-out 8 alternate;
+    }
+    @keyframes pipelineRedPulse {
+      from { box-shadow: inset 0 0 0 0 rgba(255, 0, 0, 0); }
+      to   { box-shadow: inset 0 0 0 9999px rgba(200, 0, 0, 0.42); }
+    }
+
+    /* Full-screen alarm overlay */
+    #alarmOverlay {
+      position: fixed; inset: 0; z-index: 2000;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: rgba(180, 0, 0, 0.92);
+      backdrop-filter: blur(4px);
+      text-align: center; padding: 32px 24px;
+      animation: alarmFlash 0.6s infinite alternate;
+    }
+    #alarmOverlay.show { display: flex; }
+    @keyframes alarmFlash {
+      from { background: rgba(180,0,0,.92); }
+      to   { background: rgba(220,20,20,.98); }
+    }
+    .alarm-icon  { font-size: 72px; margin-bottom: 16px; }
+    .alarm-title { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 10px; letter-spacing: .5px; }
+    .alarm-msg   { font-size: 15px; color: rgba(255,255,255,.85); margin-bottom: 28px; line-height: 1.5; }
+    .alarm-dismiss {
+      background: #fff; color: #c00; border: none;
+      padding: 14px 36px; border-radius: 10px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ExamShield Mobile</h1>
+    <div class="status-indicator">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Disconnected</span>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="login-section active" id="loginSection">
+      <div class="input-group">
+        <label for="studentId">Student ID</label>
+        <input type="text" id="studentId" placeholder="Enter your student ID" autocomplete="off">
+      </div>
+      <button class="btn" onclick="startMonitoring()">Start Monitoring</button>
+      <button class="btn" style="background:linear-gradient(135deg,#9b59b6,#8e44ad)" onclick="showQRScanner()">
+        Scan QR Code
+      </button>
+    </div>
+
+      <div class="monitoring-section" id="monitoringSection">
+      <div id="aiDebugOverlay"></div>
+      <div class="alert-banner" id="alertBanner">
+        <span id="alertMessage"></span>
+      </div>
+
+      <div class="video-container">
+        <video id="videoPreview" autoplay playsinline muted></video>
+      </div>
+
+      <div class="info-panel">
+        <div class="info-row">
+          <span class="info-label">Student ID</span>
+          <span class="info-value" id="displayStudentId">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Camera</span>
+          <span class="info-value" id="cameraStatus">Inactive</span>
+        </div>
+        <div class="info-row" style="flex-direction:column;gap:6px">
+          <span class="info-label">Detectors</span>
+          <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+            <span id="st-hands" style="font-size:12px;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.08);color:#aaa">⏳ Hands</span>
+            <span id="st-pose"  style="font-size:12px;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.08);color:#aaa">⏳ Pose</span>
+            <span id="st-coco"  style="font-size:12px;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.08);color:#aaa">⏳ Objects</span>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Hand Alerts</span>
+          <span class="info-value" id="handCount">0</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Phone / Object Alerts</span>
+          <span class="info-value"><span id="phoneCount">0</span> / <span id="objectCount">0</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Posture Alerts</span>
+          <span class="info-value" id="poseCount">0</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">App Switches</span>
+          <span class="info-value" id="switchCount">0</span>
+        </div>
+        <div class="info-row" id="debugRow" style="flex-direction:column;gap:4px;display:none">
+          <span class="info-label">Last seen (debug)</span>
+          <span id="debugLog" style="font-size:11px;color:#aaa;word-break:break-all">—</span>
+        </div>
+      </div>
+
+      <button class="btn" style="background:rgba(255,255,255,.1);font-size:13px;padding:10px;margin-bottom:12px" onclick="toggleDebug()">
+        Show Debug Info
+      </button>
+
+      <button class="btn" style="background:linear-gradient(135deg,#ff4757,#cc3a47)" onclick="stopMonitoring()">
+        Stop Monitoring
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-screen alarm -->
+  <div id="alarmOverlay">
+    <div class="alarm-icon" id="alarmIcon">⚠️</div>
+    <div class="alarm-title" id="alarmTitle">Warning</div>
+    <div class="alarm-msg"   id="alarmMsg"></div>
+    <button class="alarm-dismiss" onclick="dismissAlarm()">I Understand</button>
+  </div>
+
+  <div class="qr-overlay" id="qrOverlay">
+    <button class="btn-close-qr" onclick="closeQRScanner()">✕ Close</button>
+    <video id="qrVideo" autoplay playsinline></video>
+  </div>
+
+  <div id="streamDebugPanel" aria-hidden="true"></div>
+
+  <canvas id="canvas"></canvas>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <!-- MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+  <!-- TensorFlow.js + COCO-SSD (phone / object detection) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <!-- QR scanner -->
+  <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
+  <script src="/static/mobile-app.js"></script>
+</body>
+</html>

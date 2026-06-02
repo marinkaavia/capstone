@@ -1,0 +1,4 @@
+venv/
+webcam_model_share/
+__pycache__/
+*.pyc

@@ -1,0 +1,3084 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exam Monitoring Dashboard</title>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("examshield-theme") === "light") {
+            document.documentElement.setAttribute("data-theme", "light");
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/examshield-theme.css" />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --surface: #141f34;
+        --panel: rgba(255, 255, 255, 0.04);
+        --panel-2: rgba(255, 255, 255, 0.06);
+        --text: #d7e2f3;
+        --muted: rgba(215, 226, 243, 0.7);
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #00e5ff;
+        --accent-2: rgba(0, 229, 255, 0.18);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --danger: #ff3b3b;
+        --warning: #ff9f2e;
+        --caution: #ffd84d;
+        --bg-color: var(--bg);
+        --card-bg: var(--panel);
+        --text-color: var(--text);
+        --border-color: var(--border);
+        --accent-color: var(--accent);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        -webkit-font-smoothing: antialiased;
+        background: var(--body-bg-image, radial-gradient(1000px 600px at 10% 0%, rgba(0, 229, 255, 0.14), transparent 60%),
+          radial-gradient(900px 500px at 90% 10%, rgba(0, 229, 255, 0.08), transparent 60%)),
+          var(--bg);
+        color: var(--text);
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 18px auto 28px;
+        padding: 0 16px;
+      }
+
+      header.dashboard-header {
+        background: var(--header-bg, linear-gradient(180deg, rgba(0, 229, 255, 0.22), rgba(0, 229, 255, 0.06)));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 16px 18px;
+        border-radius: 16px;
+        margin-bottom: 14px;
+      }
+
+      .title {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .title h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.8px;
+        line-height: 1;
+        background: var(--title-gradient, linear-gradient(135deg, #00e5ff 0%, #ffffff 60%, #00b8d4 100%));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: none;
+        filter: drop-shadow(0 0 18px rgba(0,229,255,0.45));
+      }
+
+      .title .sub {
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 0.2px;
+      }
+
+      .kpis {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .kpi {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        min-width: 160px;
+      }
+
+      .kpi .label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .kpi .value {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--kpi-value-color, #eaf6ff);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 14px;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .panel .panel-head {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--panel-head-bg, rgba(255, 255, 255, 0.02));
+      }
+
+      .panel .panel-head h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        text-transform: none;
+        color: var(--panel-head-title, var(--accent));
+      }
+
+      .panel .panel-body {
+        padding: 12px 14px 14px;
+      }
+
+      .filterbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .filterbar .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .sources {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .chip {
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: 120ms ease;
+      }
+
+      .chip input {
+        display: none;
+      }
+
+      .chip.active {
+        border-color: var(--chip-active-border, rgba(0, 229, 255, 0.55));
+        box-shadow: var(--chip-active-shadow, 0 0 0 3px rgba(0, 229, 255, 0.14));
+        background: var(--chip-active-bg, rgba(0, 229, 255, 0.12));
+      }
+
+      .chip .count {
+        color: var(--muted);
+        margin-left: 8px;
+      }
+
+      .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .alert-row {
+        padding: 12px 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--alert-row-bg, rgba(255, 255, 255, 0.02));
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+      }
+
+      .alert-main {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .alert-headline {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+      }
+
+      .badge.alert-phone {
+        border-color: rgba(255, 59, 59, 0.65);
+        background: rgba(255, 59, 59, 0.12);
+        color: rgba(255, 185, 185, 0.95);
+      }
+      .badge.alert-tab-switch {
+        border-color: rgba(255, 159, 46, 0.65);
+        background: rgba(255, 159, 46, 0.12);
+        color: rgba(255, 222, 178, 0.95);
+      }
+      .badge.alert-copy-paste {
+        border-color: rgba(255, 216, 77, 0.65);
+        background: rgba(255, 216, 77, 0.14);
+        color: rgba(255, 244, 196, 0.95);
+      }
+      .badge.alert-screenshot {
+        border-color: rgba(147, 112, 219, 0.65);
+        background: rgba(147, 112, 219, 0.12);
+        color: rgba(220, 200, 255, 0.95);
+      }
+      .badge.alert-forbidden {
+        border-color: rgba(255, 100, 46, 0.65);
+        background: rgba(255, 100, 46, 0.12);
+        color: rgba(255, 205, 175, 0.95);
+      }
+
+      .alert-title {
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .badge.display-tier {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-radius: 6px;
+        padding: 2px 8px;
+        margin-left: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .badge.display-tier.t-critical {
+        border-color: rgba(239, 68, 68, 0.55);
+        color: #fecaca;
+        background: rgba(239, 68, 68, 0.12);
+      }
+      .badge.display-tier.t-high {
+        border-color: rgba(245, 158, 11, 0.55);
+        color: #fde68a;
+        background: rgba(245, 158, 11, 0.1);
+      }
+      .badge.display-tier.t-warning {
+        border-color: rgba(148, 163, 184, 0.45);
+        color: #cbd5e1;
+        background: rgba(148, 163, 184, 0.08);
+      }
+      .meta.readable-alert-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .right-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .alert-thumb {
+        display: block;
+        margin-top: 8px;
+        max-width: 160px;
+        max-height: 100px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        object-fit: cover;
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+      .alert-thumb:hover { opacity: 0.85; }
+
+      .alert-evidence-block {
+        margin-top: 10px;
+      }
+      .alert-evidence-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+
+      /* Setup Class Modal */
+      .modal-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        background: var(--bg);
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .modal-option:hover { background: var(--surface); }
+      .modal-option:has(input:checked) {
+        border-color: var(--accent);
+        background: var(--surface);
+      }
+      .modal-option-sub { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+      /* Student grid layout */
+      .student-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 12px;
+      }
+      @media (max-width: 980px) { .student-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 600px) { .student-grid { grid-template-columns: repeat(2, 1fr); } }
+
+      .student-card-compact {
+        background: var(--student-card-bg, rgba(255, 255, 255, 0.03));
+        border: 1px solid var(--student-card-border, rgba(255, 255, 255, 0.1));
+        border-radius: 12px;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+      }
+      .student-card-compact:hover {
+        background: var(--panel-2);
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .student-card-compact.online-highlight {
+        background: var(--student-online-bg, rgba(34, 197, 94, 0.08));
+        border-color: var(--student-online-border, rgba(34, 197, 94, 0.35));
+      }
+      .student-card-compact.offline { opacity: 0.65; }
+      .student-card-compact.unknown {
+        border-color: rgba(245,158,11,.35);
+        background: rgba(245,158,11,.06);
+      }
+
+      .student-id {
+        font-size: 10px;
+        font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+        color: var(--student-id-color, rgba(215, 226, 243, 0.55));
+        letter-spacing: -.2px;
+      }
+      .student-status-text {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .student-status-text.online { color: #22c55e; }
+      .student-status-text.offline { color: #ef4444; }
+      .student-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+        letter-spacing: -.2px;
+        line-height: 1.2;
+        word-break: break-word;
+      }
+
+      .unknown-section {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,159,46,.2);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      @media (max-width: 980px) { .unknown-section { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 600px) { .unknown-section { grid-template-columns: repeat(2, 1fr); } }
+
+      @keyframes pulse-online {
+        0%, 100% { box-shadow: 0 0 0 2px rgba(34,197,94,.35), 0 0 12px rgba(34,197,94,.6); }
+        50%       { box-shadow: 0 0 0 4px rgba(34,197,94,.2),  0 0 20px rgba(34,197,94,.9); }
+      }
+
+      .status-dot {
+        display: block;
+        flex-shrink: 0;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        border: 2px solid rgba(255,255,255,.2);
+        margin: 0 auto 2px;
+      }
+      .status-dot.online  {
+        background: #22c55e;
+        border-color: #22c55e;
+        box-shadow: 0 0 12px rgba(34,197,94,.7);
+        animation: pulse-online 2s ease-in-out infinite;
+      }
+      .status-dot.offline {
+        background: #ef4444;
+        border-color: #ef4444;
+        box-shadow: 0 0 12px rgba(239,68,68,.5);
+      }
+      .status-label.online  { color: #22c55e; font-weight: 600; }
+      .status-label.offline { color: #ef4444; font-weight: 600; }
+
+      .unknown-section-label {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        font-weight: 600;
+        color: #f59e0b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 2px;
+      }
+
+      .badge.alert-info { background: #3b82f640; color: #93c5fd; border-color: #3b82f660; }
+
+      .feed-more-btn {
+        width: 100%;
+        margin-top: 10px;
+        padding: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+      }
+      .feed-more-btn:hover { background: var(--panel-2); color: var(--text); }
+
+      .severity {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text);
+      }
+
+      .severity.s-danger {
+        border-color: rgba(255, 59, 59, 0.8);
+        background: rgba(255, 59, 59, 0.25);
+        color: #ff6b6b;
+      }
+      .severity.s-warning {
+        border-color: rgba(255, 159, 46, 0.75);
+        background: rgba(255, 159, 46, 0.22);
+        color: #ffa94d;
+      }
+      .severity.s-caution {
+        border-color: rgba(255, 216, 77, 0.7);
+        background: rgba(255, 216, 77, 0.18);
+        color: #ffd84d;
+      }
+
+      .confidence {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table th,
+      .table td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+
+      .table th {
+        position: sticky;
+        top: 0;
+        background: rgba(0, 0, 0, 0.2);
+        color: rgba(0, 229, 255, 0.95);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.25px;
+      }
+
+      .table td .small {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .table-wrap {
+        max-height: 520px;
+        overflow: auto;
+        border-radius: 12px;
+      }
+
+      .empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .empty-icon {
+        font-size: 38px;
+        opacity: 0.3;
+        line-height: 1;
+      }
+      .empty-title { font-size: 14px; font-weight: 600; color: var(--empty-title-color, var(--muted)); }
+      .empty-sub   { font-size: 12px; color: var(--empty-sub-color, rgba(215, 226, 243, 0.45)); line-height: 1.5; }
+      .empty-sub strong { color: var(--empty-strong-color, rgba(215, 226, 243, 0.85)); font-weight: 600; }
+
+      .footer-note {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .error {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 59, 59, 0.45);
+        background: rgba(255, 59, 59, 0.12);
+        color: rgba(255, 210, 210, 0.95);
+        font-size: 13px;
+      }
+
+      .session-bar {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 9px 18px;
+        border-radius: 10px;
+        border: none;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 120ms ease, transform 80ms ease;
+        letter-spacing: 0.2px;
+      }
+
+      .btn:active { transform: scale(0.97); }
+      .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      .btn-start {
+        background: linear-gradient(135deg, #00e5a0, #00c87a);
+        color: #001a10;
+      }
+
+      .btn-stop {
+        background: linear-gradient(135deg, #ff5c5c, #e03030);
+        color: #fff;
+      }
+
+      .session-status {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .exam-control {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .exam-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .exam-field .mini-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .exam-control input[type="text"] {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 10px;
+        min-width: 240px;
+      }
+
+      .exam-control .radio-group,
+      .exam-control .check-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .exam-status-waiting {
+        border-color: rgba(255, 216, 77, 0.55);
+        background: rgba(255, 216, 77, 0.14);
+        color: rgba(255, 244, 196, 0.95);
+      }
+
+      .exam-status-active {
+        border-color: rgba(0, 229, 160, 0.55);
+        background: rgba(0, 229, 160, 0.14);
+        color: rgba(198, 255, 232, 0.95);
+      }
+
+      .exam-status-ended {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--muted);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), #00b8d4);
+        color: #001a22;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0,229,255,.3);
+        transition: opacity 120ms ease, transform 80ms ease, box-shadow 120ms ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(0,229,255,.45);
+      }
+
+      .btn-sm {
+        padding: 5px 12px;
+        font-size: 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        background: rgba(255,255,255,.06);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-sm:hover { background: rgba(255,255,255,.12); }
+
+      @keyframes shimmer {
+        0%   { background-position: -1000px 0; }
+        100% { background-position:  1000px 0; }
+      }
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          rgba(255,255,255,.03) 25%,
+          rgba(255,255,255,.08) 50%,
+          rgba(255,255,255,.03) 75%
+        );
+        background-size: 1000px 100%;
+        animation: shimmer 2s infinite;
+        border-radius: 8px;
+        min-height: 58px;
+        border: 1px solid var(--border);
+      }
+
+      @media (max-width: 768px) {
+        header.dashboard-header .header-right-cluster {
+          flex-wrap: wrap;
+        }
+        .kpis {
+          justify-content: flex-start;
+          width: 100%;
+        }
+        .kpi { min-width: 0; flex: 1 1 130px; }
+      }
+
+      .top-two-panels {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+        width: 100%;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 768px) {
+        .top-two-panels {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .create-panel,
+      .sessions-panel {
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .create-panel {
+        align-items: stretch;
+        justify-content: stretch;
+        min-height: 160px;
+      }
+
+      .create-panel-hero {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 120px;
+        padding: 16px 12px;
+      }
+
+      .create-panel-hero-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+
+      .create-panel-hero-text {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .create-panel-hero .btn-create-exam-big {
+        width: auto;
+        min-width: 220px;
+        max-width: 100%;
+        margin: 0;
+      }
+
+      .sessions-panel .sessions-status-top,
+      .sessions-panel .collapsible-head {
+        text-align: center;
+      }
+
+      .sessions-panel .collapsible {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sessions-panel #currentExamEmpty.exam-empty-state {
+        flex: 1;
+        justify-content: center;
+        min-height: 88px;
+      }
+
+      .mode-checks {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .mode-check {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 10px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .mode-check input {
+        margin-top: 3px;
+      }
+
+      .mode-check-title {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+
+      .mode-check-subtitle {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.25;
+      }
+
+      .sessions-status-top {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .warning-banner {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 159, 46, 0.45);
+        background: rgba(255, 159, 46, 0.12);
+        color: #001a10;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .archive-banner {
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 216, 77, 0.45);
+        background: rgba(255, 216, 77, 0.12);
+        color: rgba(255, 244, 196, 0.95);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .collapsible {
+        margin-top: 12px;
+      }
+
+      .collapsible-head {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+
+      .collapsible-body {
+        margin-top: 10px;
+      }
+
+      .exam-card {
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 16px;
+        padding: 12px 12px;
+      }
+
+      .exam-card-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+
+      .exam-card-name {
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+
+      .exam-modes {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      .exam-meta {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .exam-actions {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .badge.badge-ended {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--muted);
+      }
+
+      .badge.badge-none {
+        border-color: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+      }
+
+      .badge.badge-created {
+        border-color: rgba(255, 216, 77, 0.55);
+        background: rgba(255, 216, 77, 0.14);
+        color: rgba(255, 244, 196, 0.95);
+      }
+
+      .badge.badge-active {
+        border-color: rgba(0, 229, 160, 0.55);
+        background: rgba(0, 229, 160, 0.14);
+        color: rgba(198, 255, 232, 0.95);
+      }
+
+      .prev-exams {
+        margin-top: 18px;
+      }
+
+      .prev-exams .mini-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      #prevExamsList {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .prev-exam-item {
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .prev-exam-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+
+      .prev-exam-name {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+
+      .prev-exam-meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #555;
+        flex-shrink: 0;
+      }
+
+      .status-dot.active {
+        background: #00e5a0;
+        box-shadow: 0 0 6px rgba(0, 229, 160, 0.7);
+        animation: pulse 1.4s infinite;
+      }
+
+      .status-dot.created {
+        background: rgba(255, 216, 77, 0.95);
+        box-shadow: 0 0 6px rgba(255, 216, 77, 0.35);
+        animation: none;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
+
+      .flash-archived {
+        animation: flashGreen 1.6s ease;
+      }
+
+      @keyframes flashGreen {
+        0% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.0); background: rgba(0, 229, 160, 0.03); }
+        20% { box-shadow: 0 0 0 4px rgba(0, 229, 160, 0.25); background: rgba(0, 229, 160, 0.10); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.0); background: rgba(255, 255, 255, 0.02); }
+      }
+
+      /* Fix 7 — hide standalone exam status block */
+      .sessions-status-top { display: none; }
+
+      /* Fix 3+4 — left panel status cards */
+      .status-card {
+        border-radius: 8px;
+        padding: 16px;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-top: 8px;
+      }
+      .status-card-created { background: var(--status-card-created-bg, #2a2000); border-left: 4px solid #f0a500; }
+      .status-card-active  { background: var(--status-card-active-bg, #002a10); border-left: 4px solid #1abc9c; }
+      .status-card-title   { font-weight: 700; margin-bottom: 6px; color: var(--status-card-title-color, var(--text)); }
+      .status-card-body    { color: var(--muted); font-size: 13px; }
+
+      /* Fix 5 — compact previous exam rows */
+      .prev-exam-list-wrap { border-radius: 8px; overflow: hidden; }
+
+      .prev-exam-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 6px 16px;
+        font-size: 13px;
+      }
+      .prev-exam-row:nth-child(odd)  { background: #0d1b2a; }
+      .prev-exam-row:nth-child(even) { background: #111f30; }
+      .prev-exam-row:first-child { border-radius: 8px 8px 0 0; }
+      .prev-exam-row:last-child  { border-radius: 0 0 8px 8px; }
+
+      .prev-exam-id-name {
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+        flex-shrink: 0;
+      }
+      .prev-exam-mode-badges { display: flex; gap: 4px; flex-shrink: 0; }
+      .prev-exam-times {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .prev-exam-alert-count { font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+
+      .btn-report-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid rgba(0, 229, 255, 0.45);
+        background: transparent;
+        color: var(--accent);
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+        transition: background 120ms ease;
+      }
+      .btn-report-icon:hover { background: rgba(0, 229, 255, 0.12); }
+
+      .prev-exams-load-more {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .prev-exams-load-more button {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      /* Fix 6 — exam card accent border */
+      .exam-card.state-created { border-left: 4px solid #f0a500; }
+      .exam-card.state-active  { border-left: 4px solid #1abc9c; }
+
+      @keyframes active-pulse {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.4; }
+      }
+      .active-dot { animation: active-pulse 1.5s ease-in-out infinite; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="dashboard-header">
+        <div class="title">
+          <h1>ExamShield</h1>
+          <div class="sub">Live proctoring dashboard · polling every 1 s</div>
+        </div>
+        <div class="header-right-cluster">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="label" id="kpiTotalLabel">Total alerts (all time)</div>
+              <div class="value" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label" id="kpiShownLabel">Shown in feed</div>
+              <div class="value" id="kpiShown">0</div>
+            </div>
+          </div>
+          <div class="header-toolbar">
+            <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
+              <span data-theme-icon>☀️</span>
+            </button>
+            <a href="/logout" class="btn-nav" title="Sign out">Logout</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="top-two-panels dashboard-top-panels">
+            <section class="create-panel">
+              <div id="createPanelHero" class="create-panel-hero">
+                <div class="create-panel-hero-inner">
+                  <button type="button" class="btn-create-exam-big" id="btnOpenExamWizard">
+                    Create New Exam
+                  </button>
+                  <p class="create-panel-hero-text">
+                    Set your class roster, pick monitoring modes, then start the session when students are ready.
+                  </p>
+                </div>
+              </div>
+              <div id="leftStateText" style="display:none; margin-top:10px; font-size:13px; font-weight:900; letter-spacing:0.2px"></div>
+
+              <div id="createFormWrap" style="display:none" aria-hidden="true">
+                <div id="createError" class="error" style="display:none; margin-top:12px"></div>
+              </div>
+
+              <div class="warning-banner" id="examWarningBanner" style="display:none; margin-top:12px">
+                <div class="warning-text" id="examWarningText"></div>
+                <button
+                  class="btn btn-secondary"
+                  id="btnGoToExam"
+                  style="width:auto; padding:9px 14px; margin-left:10px"
+                >
+                  Go to Exam
+                </button>
+              </div>
+            </section>
+
+            <section class="sessions-panel">
+              <div class="sessions-status-top">
+                <div class="mini-label">Exam Status</div>
+                <div class="session-status" style="margin-top:6px">
+                  <div class="status-dot" id="statusDot"></div>
+                  <span class="badge" id="examStateBadge">none</span>
+                </div>
+              </div>
+
+              <div class="collapsible">
+                <div class="collapsible-head">
+                  <span class="mini-label">Current Exam</span>
+                </div>
+                <div class="collapsible-body" id="currentExamBody">
+                  <div class="empty exam-empty-state" id="currentExamEmpty">
+                    <span class="empty-icon">📝</span>
+                    <span class="empty-title">No active exam</span>
+                    <span class="empty-sub">Create your first exam to start monitoring students.</span>
+                  </div>
+                  <div id="currentExamCardWrap" style="display:none">
+                    <div class="exam-card" id="currentExamCard">
+                      <div class="exam-card-top">
+                        <div class="exam-card-name" id="currentExamName"></div>
+                        <span class="badge" id="currentExamStatusBadge"></span>
+                      </div>
+                      <div class="exam-modes" id="currentExamModes"></div>
+                      <div class="exam-meta" id="currentExamMeta"></div>
+                      <div class="exam-actions" id="currentExamActions"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="prev-exams-section" style="margin-top:14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div class="mini-label">Previous Exams</div>
+                  <button id="btnToggleHistory" class="btn-report-icon" style="width:auto;padding:2px 10px;font-size:11px;border-radius:6px" title="Show/Hide history">Show</button>
+                </div>
+                <div class="prev-exams-body" id="previousExamsBody" style="margin-top:10px;display:none">
+                  <div id="previousExamsList"></div>
+                  <div class="empty" id="previousExamsEmpty" style="display:none; margin-top:10px">
+                    No previous exams yet.
+                  </div>
+                </div>
+              </div>
+            </section>
+      </div>
+
+      <div class="layout">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Alert Feed</h2>
+            <div class="hint" id="lastUpdated">Not updated yet</div>
+          </div>
+          <div class="panel-body">
+            <div class="filterbar">
+              <div class="hint">Filter by source:</div>
+              <div class="sources" id="sourceChips"></div>
+            </div>
+            <div class="footer-note">
+              Colors:
+              <span style="color:var(--danger); font-weight:700;">red</span> phone/device,
+              <span style="color:var(--warning); font-weight:700;">orange</span> tab/window/forbidden,
+              <span style="color:var(--caution); font-weight:700;">yellow</span> copy-paste,
+              <span style="color:rgba(180,150,255,0.9); font-weight:700;">purple</span> screenshot.
+            </div>
+
+            <div id="archiveBanner" style="display:none; margin-top:12px" class="archive-banner">
+              <span>
+                Viewing archived alerts for: <b id="archiveExamName"></b>
+              </span>
+              <button class="btn btn-secondary" id="btnReturnToLive" style="width:auto; padding:9px 14px">
+                ✕ Return to Live
+              </button>
+            </div>
+
+            <div id="feed" class="feed" style="margin-top: 14px"></div>
+            <div id="feedEmpty" class="empty" style="display:none">
+              <span class="empty-icon">📊</span>
+              <span class="empty-title">No alerts yet</span>
+              <span class="empty-sub">Alerts will appear here when monitoring is active</span>
+            </div>
+
+            <div id="topError" style="margin-top: 12px; display:none" class="error"></div>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2>Live Students</h2>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span id="statusOnlineCount" style="font-size:13px;color:var(--muted)"></span>
+              <button class="btn btn-sm" id="btnResetClass" title="Change class roster">Reset Class</button>
+            </div>
+          </div>
+          <div class="panel-body" style="padding:0">
+            <div id="studentCardList" class="student-grid"></div>
+            <div id="statusInactiveExam" class="empty" style="display:none">
+              <span class="empty-icon">⏸️</span>
+              <span class="empty-title">No live session yet</span>
+              <span class="empty-sub">Online students appear here after you <strong>start</strong> the exam. Roster: <span id="inactiveRosterCount">0</span> students.</span>
+            </div>
+            <div id="statusEmpty" class="empty" style="display:none">
+              <span class="empty-icon">👥</span>
+              <span class="empty-title">No students registered</span>
+              <span class="empty-sub"><a href="#" id="linkSetupClass" style="color:var(--accent)">Set up class roster →</a></span>
+            </div>
+          </div>
+        </aside>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2>Student Risk Table</h2>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Alerts</th>
+                    <th>Top Type</th>
+                    <th>Highest Severity</th>
+                    <th>Avg Confidence</th>
+                  </tr>
+                </thead>
+                <tbody id="studentRows"></tbody>
+              </table>
+            </div>
+            <div id="studentEmpty" class="empty" style="display:none">
+              <span class="empty-icon">📋</span>
+              <span class="empty-title">No alert data yet</span>
+              <span class="empty-sub">Student activity will appear once alerts arrive</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Mobile Monitor Section -->
+    <div class="wrap" id="mobileSectionWrap" style="margin-top:0;padding-top:0">
+      <div class="mobile-section-card">
+        <div style="font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px">Mobile Camera Feeds</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Rear-camera streams from student phones — students open <a href="/mobile" target="_blank" rel="noopener" style="color:var(--accent)">/mobile</a> to connect</div>
+        <div id="mobileFeeds" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px"></div>
+        <div id="mobileFeedsEmpty" style="color:var(--muted);font-size:13px;margin-top:8px">No mobile devices connected yet.</div>
+      </div>
+    </div>
+
+    <!-- Create Exam Wizard -->
+    <div id="examWizardOverlay" class="exam-wizard-overlay" role="dialog" aria-modal="true" aria-labelledby="examWizardTitle">
+      <div class="exam-wizard">
+        <h2 id="examWizardTitle">Create New Exam</h2>
+        <p class="exam-wizard-sub">Step <span id="wizardStepNum">1</span> of 4 · <span id="wizardStepTitle">Exam name</span></p>
+        <div class="wizard-steps" id="wizardStepDots">
+          <div class="wizard-step-dot current"></div>
+          <div class="wizard-step-dot"></div>
+          <div class="wizard-step-dot"></div>
+          <div class="wizard-step-dot"></div>
+        </div>
+
+        <div class="wizard-pane active" data-step="1">
+          <div class="wizard-field">
+            <label for="wizardExamName">Exam name</label>
+            <input type="text" id="wizardExamName" placeholder="e.g., Midterm 1 — Section A" />
+          </div>
+        </div>
+
+        <div class="wizard-pane" data-step="2">
+          <p class="exam-wizard-sub" style="margin-top:0">Set the class roster for this exam — pick a prepared template or upload a CSV.</p>
+
+          <div id="wizardExistingRosterBanner" class="wizard-roster-banner" style="display:none">
+            <span>Current roster: <strong id="wizardExistingCount">0</strong> students.</span>
+            <span class="wizard-roster-banner-hint">Keep it, or replace with an option below.</span>
+          </div>
+
+          <div class="wizard-class-options" id="wizardClassOptions">
+            <label class="modal-option wizard-class-option" id="wizardClassKeepWrap" style="display:none">
+              <input type="radio" name="wizardClassType" value="keep" id="wizardClassKeep" />
+              <span>Keep current roster</span>
+              <span class="modal-option-sub" id="wizardClassKeepSub"></span>
+            </label>
+            <label class="modal-option wizard-class-option">
+              <input type="radio" name="wizardClassType" value="template_10" />
+              <span>Capstone Team</span>
+              <span class="modal-option-sub">10 students</span>
+            </label>
+            <label class="modal-option wizard-class-option">
+              <input type="radio" name="wizardClassType" value="template_30" />
+              <span>Small Class</span>
+              <span class="modal-option-sub">30 students</span>
+            </label>
+            <label class="modal-option wizard-class-option">
+              <input type="radio" name="wizardClassType" value="template_45" />
+              <span>Large Class</span>
+              <span class="modal-option-sub">45 students</span>
+            </label>
+            <label class="modal-option wizard-class-option">
+              <input type="radio" name="wizardClassType" value="custom" />
+              <span>Custom (upload CSV)</span>
+              <span class="modal-option-sub">up to 100 students</span>
+            </label>
+          </div>
+
+          <div id="wizardCsvUploadArea" class="wizard-csv-area" style="display:none">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+              CSV format: <code>student_id,name,major</code> (major optional)
+            </div>
+            <label id="wizardCsvDropZone" class="wizard-csv-drop">
+              <span>Click to choose CSV file</span>
+              <span id="wizardCsvFileName" style="font-size:12px;color:var(--accent)"></span>
+              <input type="file" id="wizardCsvFileInput" accept=".csv,text/csv" style="display:none" />
+            </label>
+            <div id="wizardCsvError" class="wizard-csv-msg" style="display:none"></div>
+          </div>
+
+          <button type="button" class="btn btn-secondary wizard-apply-class-btn" id="wizardBtnApplyClass">
+            Apply class to roster
+          </button>
+
+          <div class="wizard-roster-label">Roster preview</div>
+          <div id="wizardRoster" class="wizard-roster">
+            <div class="wizard-roster-empty">Choose a class option above and click Apply, or keep your current roster.</div>
+          </div>
+        </div>
+
+        <div class="wizard-pane" data-step="3">
+          <p class="exam-wizard-sub" style="margin-top:0">Select at least one monitoring method.</p>
+          <div class="mode-checks">
+            <label class="mode-check">
+              <input type="checkbox" id="wizardModeCctv" value="cctv" />
+              <div class="mode-check-text">
+                <div class="mode-check-title">CCTV</div>
+                <div class="mode-check-subtitle">Phone, smartwatch, head movement, paper passing.</div>
+              </div>
+            </label>
+            <label class="mode-check">
+              <input type="checkbox" id="wizardModeScreen" value="screen" />
+              <div class="mode-check-text">
+                <div class="mode-check-title">Screen Monitor</div>
+                <div class="mode-check-subtitle">Tab switches, forbidden apps, copy-paste.</div>
+              </div>
+            </label>
+            <label class="mode-check">
+              <input type="checkbox" id="wizardModeWebcam" value="webcam" />
+              <div class="mode-check-text">
+                <div class="mode-check-title">Webcam</div>
+                <div class="mode-check-subtitle">Gaze, multiple people, head pose.</div>
+              </div>
+            </label>
+            <label class="mode-check">
+              <input type="checkbox" id="wizardModeMobile" value="mobile" checked />
+              <div class="mode-check-text">
+                <div class="mode-check-title">Mobile Camera</div>
+                <div class="mode-check-subtitle">Student phone rear camera via /mobile.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="wizard-pane" data-step="4">
+          <p class="exam-wizard-sub" style="margin-top:0">Confirm details before creating the exam.</p>
+          <dl class="wizard-review" id="wizardReview"></dl>
+        </div>
+
+        <div id="wizardError" class="error" style="display:none; margin-top:12px"></div>
+
+        <div class="wizard-actions">
+          <button type="button" class="btn btn-secondary" id="wizardBtnBack" style="width:auto">Back</button>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn btn-secondary" id="wizardBtnCancel" style="width:auto">Cancel</button>
+            <button type="button" class="btn btn-primary" id="wizardBtnNext" style="width:auto">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup Class Modal -->
+    <div id="classModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);align-items:center;justify-content:center">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px 36px;width:460px;max-width:95vw;box-shadow:0 8px 40px #0007">
+        <h2 style="margin:0 0 6px">Setup Your Class</h2>
+        <p style="margin:0 0 22px;color:var(--muted);font-size:14px">Choose a template or upload your own roster.</p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+          <label class="modal-option" data-type="template_10">
+            <input type="radio" name="classType" value="template_10"> Capstone Team <span class="modal-option-sub">10 students</span>
+          </label>
+          <label class="modal-option" data-type="template_30">
+            <input type="radio" name="classType" value="template_30"> Small Class <span class="modal-option-sub">30 students</span>
+          </label>
+          <label class="modal-option" data-type="template_45">
+            <input type="radio" name="classType" value="template_45"> Large Class <span class="modal-option-sub">45 students</span>
+          </label>
+          <label class="modal-option" data-type="custom" id="customOption">
+            <input type="radio" name="classType" value="custom"> Custom (Upload CSV) <span class="modal-option-sub">up to 100 students</span>
+          </label>
+        </div>
+
+        <div id="csvUploadArea" style="display:none;margin-bottom:16px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+            CSV format: <code>student_id,name,major</code> (major optional, max 100 rows)
+          </div>
+          <label id="csvDropZone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--border);border-radius:8px;padding:20px;cursor:pointer;gap:6px;font-size:13px;color:var(--muted)">
+            <span>Click to choose CSV file</span>
+            <span id="csvFileName" style="font-size:12px;color:var(--accent)"></span>
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none">
+          </label>
+          <div id="csvError" style="color:#ef4444;font-size:12px;margin-top:6px;display:none"></div>
+        </div>
+
+        <div id="modalError" style="color:#ef4444;font-size:13px;margin-bottom:12px;display:none"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button class="btn" id="btnModalCancel">Cancel</button>
+          <button class="btn btn-primary" id="btnModalInit">Initialize →</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/js/examshield-theme.js"></script>
+    <script>
+      const POLL_MS = 1000;
+      const API_BASE = window.location.origin;
+
+      const _nativeFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        return _nativeFetch(input, init).then((res) => {
+          if (res.status === 401 && typeof input === "string" && input.includes("/api/")) {
+            window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname);
+          }
+          return res;
+        });
+      };
+
+      const createPanelEl = document.querySelector(".create-panel");
+      const createFormWrapEl = document.getElementById("createFormWrap");
+      const createPanelHeroEl = document.getElementById("createPanelHero");
+      const btnOpenExamWizard = document.getElementById("btnOpenExamWizard");
+      const createErrorEl = document.getElementById("createError");
+      const examWizardOverlay = document.getElementById("examWizardOverlay");
+      const wizardExamName = document.getElementById("wizardExamName");
+      const wizardModeCctv = document.getElementById("wizardModeCctv");
+      const wizardModeScreen = document.getElementById("wizardModeScreen");
+      const wizardModeWebcam = document.getElementById("wizardModeWebcam");
+      const wizardModeMobile = document.getElementById("wizardModeMobile");
+      const wizardRosterEl = document.getElementById("wizardRoster");
+      const wizardBtnApplyClass = document.getElementById("wizardBtnApplyClass");
+      const wizardCsvUploadArea = document.getElementById("wizardCsvUploadArea");
+      const wizardCsvFileInput = document.getElementById("wizardCsvFileInput");
+      const wizardCsvFileNameEl = document.getElementById("wizardCsvFileName");
+      const wizardCsvErrorEl = document.getElementById("wizardCsvError");
+      const wizardClassKeepWrap = document.getElementById("wizardClassKeepWrap");
+      const wizardExistingRosterBanner = document.getElementById("wizardExistingRosterBanner");
+      const wizardExistingCountEl = document.getElementById("wizardExistingCount");
+      const statusInactiveExamEl = document.getElementById("statusInactiveExam");
+      const inactiveRosterCountEl = document.getElementById("inactiveRosterCount");
+      const wizardErrorEl = document.getElementById("wizardError");
+      let wizardParsedCsvData = null;
+      const wizardBtnBack = document.getElementById("wizardBtnBack");
+      const wizardBtnNext = document.getElementById("wizardBtnNext");
+      const wizardBtnCancel = document.getElementById("wizardBtnCancel");
+      let wizardStep = 1;
+      let wizardRosterCache = [];
+
+      const statusDot = document.getElementById("statusDot");
+      const examStateBadge = document.getElementById("examStateBadge");
+
+      const examWarningBanner = document.getElementById("examWarningBanner");
+      const examWarningText = document.getElementById("examWarningText");
+      const btnGoToExam = document.getElementById("btnGoToExam");
+
+      const currentExamEmptyEl = document.getElementById("currentExamEmpty");
+      const currentExamCardWrapEl = document.getElementById("currentExamCardWrap");
+      const currentExamNameEl = document.getElementById("currentExamName");
+      const currentExamStatusBadgeEl = document.getElementById("currentExamStatusBadge");
+      const currentExamModesEl = document.getElementById("currentExamModes");
+      const currentExamMetaEl = document.getElementById("currentExamMeta");
+      const currentExamActionsEl = document.getElementById("currentExamActions");
+
+      const previousExamsBodyEl = document.getElementById("previousExamsBody");
+      const previousExamsListEl = document.getElementById("previousExamsList");
+      const previousExamsEmptyEl = document.getElementById("previousExamsEmpty");
+
+      const archiveBannerEl = document.getElementById("archiveBanner");
+      const archiveExamNameEl = document.getElementById("archiveExamName");
+      const btnReturnToLiveEl = document.getElementById("btnReturnToLive");
+
+      const leftStateTextEl = document.getElementById("leftStateText");
+
+      // Auto-dismiss the "exam exists" banner on user edits/interactions.
+      wizardExamName?.addEventListener("input", () => setWarningBannerVisible(false, ""));
+
+      const feedEl = document.getElementById("feed");
+      const feedEmptyEl = document.getElementById("feedEmpty");
+      const sourceChipsEl = document.getElementById("sourceChips");
+      const studentRowsEl = document.getElementById("studentRows");
+      const studentEmptyEl = document.getElementById("studentEmpty");
+      const studentCardListEl = document.getElementById("studentCardList");
+      const statusEmptyEl = document.getElementById("statusEmpty");
+      const statusOnlineCountEl = document.getElementById("statusOnlineCount");
+      const btnResetClass = document.getElementById("btnResetClass");
+      const linkSetupClass = document.getElementById("linkSetupClass");
+
+      // Class modal elements
+      const classModalEl = document.getElementById("classModal");
+      const btnModalCancel = document.getElementById("btnModalCancel");
+      const btnModalInit = document.getElementById("btnModalInit");
+      const csvUploadArea = document.getElementById("csvUploadArea");
+      const csvFileInput = document.getElementById("csvFileInput");
+      const csvFileNameEl = document.getElementById("csvFileName");
+      const csvDropZone = document.getElementById("csvDropZone");
+      const csvErrorEl = document.getElementById("csvError");
+      const modalErrorEl = document.getElementById("modalError");
+      const kpiTotalEl = document.getElementById("kpiTotal");
+      const kpiTotalLabelEl = document.getElementById("kpiTotalLabel");
+      const kpiShownEl = document.getElementById("kpiShown");
+      const kpiShownLabelEl = document.getElementById("kpiShownLabel");
+      const lastUpdatedEl = document.getElementById("lastUpdated");
+      const topErrorEl = document.getElementById("topError");
+
+      // Set of selected sources; empty means "All".
+      let selectedSources = new Set();
+      let lastStats = null;
+
+      // Live alerts feed is separate from archived feed.
+      let lastAlertsFeed = [];
+      let lastAlertsLive = [];
+      let archivedExamId = null;
+
+      // Exam polling state.
+      let currentExamState = { status: "none", exam: null };
+      let lastPreviousFetchAt = 0;
+      let examExistsWarnTimeoutId = null;
+      let lastTopEndedExamId = null;
+      let prevExamsAllLoaded = [];
+      let prevExamsShownCount = 8;
+
+      function fmtConfidence(x) {
+        const n = Number(x);
+        if (Number.isNaN(n)) return "-";
+        return (Math.round(n * 1000) / 10).toFixed(1) + "%";
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleTimeString();
+      }
+
+      function getWizardSelectedModes() {
+        const modes = [];
+        if (wizardModeCctv?.checked) modes.push("cctv");
+        if (wizardModeScreen?.checked) modes.push("screen");
+        if (wizardModeWebcam?.checked) modes.push("webcam");
+        if (wizardModeMobile?.checked) modes.push("mobile");
+        return modes;
+      }
+
+      const WIZARD_STEP_TITLES = ["Exam name", "Class roster", "Monitoring", "Review"];
+
+      function renderWizardRosterPreview(students) {
+        if (!wizardRosterEl) return;
+        wizardRosterCache = students || [];
+        if (!wizardRosterCache.length) {
+          wizardRosterEl.innerHTML =
+            '<div class="wizard-roster-empty">No students yet. Pick a template or CSV, then click Apply class to roster.</div>';
+          return;
+        }
+        wizardRosterEl.innerHTML = "";
+        for (const s of wizardRosterCache) {
+          const row = document.createElement("div");
+          row.className = "wizard-roster-row";
+          row.innerHTML = `<span><strong>${escapeHtml(s.name || s.student_id)}</strong></span><span style="color:var(--muted);font-size:12px;font-family:monospace">${escapeHtml(s.student_id)}</span>`;
+          wizardRosterEl.appendChild(row);
+        }
+      }
+
+      async function fetchClassRoster() {
+        const data = await fetchJson(API_BASE + "/api/students");
+        return data.students || [];
+      }
+
+      async function initWizardClassStep() {
+        wizardParsedCsvData = null;
+        if (wizardCsvFileInput) wizardCsvFileInput.value = "";
+        if (wizardCsvFileNameEl) wizardCsvFileNameEl.textContent = "";
+        if (wizardCsvErrorEl) wizardCsvErrorEl.style.display = "none";
+        if (wizardCsvUploadArea) wizardCsvUploadArea.style.display = "none";
+
+        examWizardOverlay?.querySelectorAll('input[name="wizardClassType"]').forEach((r) => {
+          r.checked = false;
+        });
+
+        try {
+          const roster = await fetchClassRoster();
+          wizardRosterCache = roster;
+          const hasRoster = roster.length > 0;
+
+          if (wizardClassKeepWrap) wizardClassKeepWrap.style.display = hasRoster ? "flex" : "none";
+          if (wizardExistingRosterBanner) wizardExistingRosterBanner.style.display = hasRoster ? "flex" : "none";
+          if (wizardExistingCountEl) wizardExistingCountEl.textContent = String(roster.length);
+          const keepSub = document.getElementById("wizardClassKeepSub");
+          if (keepSub) keepSub.textContent = hasRoster ? `${roster.length} students` : "";
+
+          if (hasRoster) {
+            const keepRadio = document.getElementById("wizardClassKeep");
+            if (keepRadio) keepRadio.checked = true;
+            renderWizardRosterPreview(roster);
+          } else {
+            const firstTemplate = examWizardOverlay?.querySelector('input[name="wizardClassType"][value="template_10"]');
+            if (firstTemplate) firstTemplate.checked = true;
+            renderWizardRosterPreview([]);
+          }
+        } catch (e) {
+          renderWizardRosterPreview([]);
+          if (wizardRosterEl) {
+            wizardRosterEl.innerHTML = `<div class="wizard-roster-empty">Could not load roster: ${escapeHtml(e.message)}</div>`;
+          }
+        }
+      }
+
+      async function applyClassToServer(classType, csvData) {
+        const body = { class_type: classType };
+        if (classType === "custom") body.csv_data = csvData;
+        const res = await fetch(`${API_BASE}/api/class/init`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Failed to set class roster.");
+        return data;
+      }
+
+      async function applyWizardClassSelection() {
+        const selected = examWizardOverlay?.querySelector('input[name="wizardClassType"]:checked');
+        if (!selected) throw new Error("Choose a class option.");
+        const classType = selected.value;
+
+        if (classType === "keep") {
+          const roster = await fetchClassRoster();
+          if (!roster.length) throw new Error("No roster saved yet. Pick a template or upload CSV.");
+          renderWizardRosterPreview(roster);
+          return roster.length;
+        }
+
+        if (classType === "custom" && !wizardParsedCsvData) {
+          throw new Error("Upload and parse a CSV file first.");
+        }
+
+        wizardBtnApplyClass.disabled = true;
+        wizardBtnApplyClass.textContent = "Applying…";
+        try {
+          await applyClassToServer(classType, wizardParsedCsvData);
+          const roster = await fetchClassRoster();
+          renderWizardRosterPreview(roster);
+          if (wizardExistingRosterBanner) wizardExistingRosterBanner.style.display = "flex";
+          if (wizardExistingCountEl) wizardExistingCountEl.textContent = String(roster.length);
+          if (wizardClassKeepWrap) wizardClassKeepWrap.style.display = "flex";
+          const keepSub = document.getElementById("wizardClassKeepSub");
+          if (keepSub) keepSub.textContent = `${roster.length} students`;
+          await pollStudentStatus();
+          return roster.length;
+        } finally {
+          wizardBtnApplyClass.disabled = false;
+          wizardBtnApplyClass.textContent = "Apply class to roster";
+        }
+      }
+
+      async function ensureWizardClassReady() {
+        const selected = examWizardOverlay?.querySelector('input[name="wizardClassType"]:checked');
+        if (!selected) throw new Error("Choose a class option for this exam.");
+
+        if (selected.value === "keep") {
+          const roster = await fetchClassRoster();
+          if (!roster.length) throw new Error("No class roster yet. Pick a template or upload CSV.");
+          wizardRosterCache = roster;
+          renderWizardRosterPreview(roster);
+          return;
+        }
+
+        await applyWizardClassSelection();
+        if (!wizardRosterCache.length) {
+          throw new Error("Class roster is empty. Apply a template or CSV.");
+        }
+      }
+
+      function buildWizardReviewHtml() {
+        const modes = getWizardSelectedModes();
+        const modeLabels = { cctv: "CCTV", screen: "Screen Monitor", webcam: "Webcam", mobile: "Mobile Camera" };
+        return `
+          <dt>Exam name</dt><dd>${escapeHtml(wizardExamName?.value?.trim() || "—")}</dd>
+          <dt>Class roster</dt><dd>${wizardRosterCache.length} student${wizardRosterCache.length === 1 ? "" : "s"}</dd>
+          <dt>Monitoring</dt><dd>${modes.map((m) => modeLabels[m] || m).join(", ") || "—"}</dd>
+        `;
+      }
+
+      function setWizardStep(step) {
+        wizardStep = step;
+        document.getElementById("wizardStepNum").textContent = String(step);
+        const titleEl = document.getElementById("wizardStepTitle");
+        if (titleEl) titleEl.textContent = WIZARD_STEP_TITLES[step - 1] || "";
+        examWizardOverlay?.querySelectorAll(".wizard-pane").forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.step) === step);
+        });
+        const dots = examWizardOverlay?.querySelectorAll(".wizard-step-dot") || [];
+        dots.forEach((d, i) => {
+          d.classList.remove("current", "done");
+          if (i + 1 < step) d.classList.add("done");
+          if (i + 1 === step) d.classList.add("current");
+        });
+        wizardBtnBack.style.display = step > 1 ? "inline-flex" : "none";
+        wizardBtnNext.textContent = step === 4 ? "Create Exam" : "Next";
+        if (wizardErrorEl) wizardErrorEl.style.display = "none";
+        if (step === 2) initWizardClassStep();
+        if (step === 4) {
+          document.getElementById("wizardReview").innerHTML = buildWizardReviewHtml();
+        }
+      }
+
+      function openExamWizard() {
+        setWarningBannerVisible(false, "");
+        wizardExamName.value = "";
+        [wizardModeCctv, wizardModeScreen, wizardModeWebcam].forEach((el) => { if (el) el.checked = false; });
+        if (wizardModeMobile) wizardModeMobile.checked = true;
+        setWizardStep(1);
+        examWizardOverlay?.classList.add("open");
+        wizardExamName?.focus();
+      }
+
+      function closeExamWizard() {
+        examWizardOverlay?.classList.remove("open");
+      }
+
+      btnOpenExamWizard?.addEventListener("click", openExamWizard);
+      wizardBtnCancel?.addEventListener("click", closeExamWizard);
+      examWizardOverlay?.addEventListener("click", (e) => {
+        if (e.target === examWizardOverlay) closeExamWizard();
+      });
+      examWizardOverlay?.querySelectorAll('input[name="wizardClassType"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (wizardCsvUploadArea) {
+            wizardCsvUploadArea.style.display = radio.value === "custom" ? "block" : "none";
+          }
+        });
+      });
+
+      const wizardCsvDropZone = document.getElementById("wizardCsvDropZone");
+      wizardCsvDropZone?.addEventListener("click", () => wizardCsvFileInput?.click());
+      wizardCsvFileInput?.addEventListener("change", () => {
+        const file = wizardCsvFileInput.files?.[0];
+        if (!file) return;
+        if (wizardCsvFileNameEl) wizardCsvFileNameEl.textContent = file.name;
+        wizardParsedCsvData = null;
+        if (wizardCsvErrorEl) wizardCsvErrorEl.style.display = "none";
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            wizardParsedCsvData = parseCsv(e.target.result);
+            if (wizardCsvErrorEl) {
+              wizardCsvErrorEl.style.display = "block";
+              wizardCsvErrorEl.style.color = "#22c55e";
+              wizardCsvErrorEl.textContent = `✓ ${wizardParsedCsvData.length} students parsed`;
+            }
+          } catch (err) {
+            wizardParsedCsvData = null;
+            if (wizardCsvErrorEl) {
+              wizardCsvErrorEl.style.display = "block";
+              wizardCsvErrorEl.style.color = "#ef4444";
+              wizardCsvErrorEl.textContent = err.message;
+            }
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      wizardBtnApplyClass?.addEventListener("click", async () => {
+        if (wizardErrorEl) wizardErrorEl.style.display = "none";
+        try {
+          await applyWizardClassSelection();
+        } catch (e) {
+          wizardErrorEl.textContent = e?.message || String(e);
+          wizardErrorEl.style.display = "block";
+        }
+      });
+
+      wizardBtnBack?.addEventListener("click", () => {
+        if (wizardStep > 1) setWizardStep(wizardStep - 1);
+      });
+
+      wizardBtnNext?.addEventListener("click", async () => {
+        if (wizardErrorEl) wizardErrorEl.style.display = "none";
+        if (wizardStep === 1) {
+          if (!String(wizardExamName?.value || "").trim()) {
+            wizardErrorEl.textContent = "Please enter an exam name.";
+            wizardErrorEl.style.display = "block";
+            return;
+          }
+          setWizardStep(2);
+          return;
+        }
+        if (wizardStep === 2) {
+          try {
+            await ensureWizardClassReady();
+          } catch (e) {
+            wizardErrorEl.textContent = e?.message || String(e);
+            wizardErrorEl.style.display = "block";
+            return;
+          }
+          setWizardStep(3);
+          return;
+        }
+        if (wizardStep === 3) {
+          if (!getWizardSelectedModes().length) {
+            wizardErrorEl.textContent = "Select at least one monitoring method.";
+            wizardErrorEl.style.display = "block";
+            return;
+          }
+          setWizardStep(4);
+          return;
+        }
+        await submitExamFromWizard();
+      });
+
+      function modeBadgeLabel(m) {
+        if (m === "cctv") return "CCTV";
+        if (m === "screen") return "Screen";
+        if (m === "webcam") return "Webcam";
+        if (m === "mobile") return "Mobile";
+        return String(m);
+      }
+
+      function renderLeftPanelForState(status, exam) {
+        if (!leftStateTextEl) return;
+
+        // Show create button for anything that isn't an active/created exam.
+        if (status !== "created" && status !== "active") {
+          if (createPanelHeroEl) createPanelHeroEl.style.display = "block";
+          leftStateTextEl.style.display = "none";
+          leftStateTextEl.innerHTML = "";
+          return;
+        }
+
+        if (createPanelHeroEl) createPanelHeroEl.style.display = "none";
+        leftStateTextEl.style.display = "block";
+
+        const name = escapeHtml(exam?.exam_name || "Untitled");
+        if (status === "created") {
+          leftStateTextEl.innerHTML = `
+            <div class="status-card status-card-created">
+              <div class="status-card-title">🟡 Exam Ready</div>
+              <div class="status-card-body">"${name}" is configured and waiting.<br>Start it from the panel on the right when students are seated. →</div>
+            </div>`;
+        } else {
+          leftStateTextEl.innerHTML = `
+            <div class="status-card status-card-active">
+              <div class="status-card-title">🟢 Exam Running</div>
+              <div class="status-card-body">"${name}" is live. Monitor the alert feed below. ↓</div>
+            </div>`;
+        }
+      }
+
+      function setExamBadge(stateStatus) {
+        const s = String(stateStatus || "none");
+        statusDot.classList.remove("active", "created");
+        examStateBadge.classList.remove("badge-none", "badge-ended", "badge-created", "badge-active");
+
+        if (s === "active") {
+          statusDot.classList.add("active");
+          examStateBadge.textContent = "🟢 ACTIVE";
+          examStateBadge.classList.add("badge-active");
+        } else if (s === "created") {
+          statusDot.classList.add("created");
+          examStateBadge.textContent = "🟡 CREATED";
+          examStateBadge.classList.add("badge-created");
+        } else {
+          examStateBadge.textContent = "none";
+          examStateBadge.classList.add("badge-none");
+        }
+      }
+
+      function setWarningBannerVisible(visible, text) {
+        if (!examWarningBanner || !examWarningText) return;
+
+        if (visible) {
+          if (examExistsWarnTimeoutId) clearTimeout(examExistsWarnTimeoutId);
+          examWarningBanner.style.display = "flex";
+          examWarningText.textContent = text || "";
+          examExistsWarnTimeoutId = setTimeout(() => {
+            setWarningBannerVisible(false, "");
+          }, 5000);
+        } else {
+          if (examExistsWarnTimeoutId) clearTimeout(examExistsWarnTimeoutId);
+          examExistsWarnTimeoutId = null;
+          examWarningBanner.style.display = "none";
+          examWarningText.textContent = "";
+        }
+      }
+
+      function escapeModes(modes) {
+        return (modes || []).map((m) => String(m).toUpperCase());
+      }
+
+      function renderModeBadges(modes) {
+        currentExamModesEl.innerHTML = "";
+        for (const m of modes || []) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "[" + modeBadgeLabel(m) + "]";
+          currentExamModesEl.appendChild(badge);
+        }
+      }
+
+      function renderCurrentExamCard(state) {
+        const status = state?.status || "none";
+        const exam = state?.exam || null;
+
+        setExamBadge(status);
+
+        const showCard = status === "created" || status === "active";
+        currentExamEmptyEl.style.display = showCard ? "none" : "block";
+        currentExamCardWrapEl.style.display = showCard ? "block" : "none";
+
+        if (!showCard || !exam) return;
+
+        // Fix 6: accent border based on exam state
+        const cardEl = document.getElementById("currentExamCard");
+        if (cardEl) {
+          cardEl.classList.remove("state-created", "state-active");
+          cardEl.classList.add("state-" + status);
+        }
+
+        currentExamNameEl.textContent = `${exam.exam_name || "-"} (#${exam.id})`;
+        currentExamModesEl.innerHTML = "";
+        renderModeBadges(exam.modes || []);
+
+        // Fix 6: pulsing dot for active state badge
+        currentExamStatusBadgeEl.className = "badge";
+        if (status === "active") {
+          currentExamStatusBadgeEl.innerHTML = '<span class="active-dot">🟢</span> ACTIVE';
+          currentExamStatusBadgeEl.classList.add("badge-active");
+        } else {
+          currentExamStatusBadgeEl.textContent = "🟡 CREATED";
+          currentExamStatusBadgeEl.classList.add("badge-created");
+        }
+
+        // Fix 6: show started time when active; no text when created
+        currentExamMetaEl.innerHTML = "";
+        if (status === "active") {
+          currentExamMetaEl.innerHTML = `<span><b>Started:</b> ${fmtTime(exam.started_at)}</span>`;
+        }
+
+        currentExamActionsEl.innerHTML = "";
+        if (status === "created") {
+          const btnStart = document.createElement("button");
+          btnStart.className = "btn";
+          btnStart.style.cssText = "background:#1abc9c;color:#000;font-weight:bold";
+          btnStart.textContent = "▶ Start Exam";
+          btnStart.addEventListener("click", async () => {
+            setWarningBannerVisible(false, "");
+            resetAlertFeedUi();
+            ensureLiveDashboardView();
+            await startExam(exam.id);
+            await loadCurrentExam();
+            await pollOnce();
+          });
+
+          const btnDelete = document.createElement("button");
+          btnDelete.className = "btn";
+          btnDelete.style.cssText = "background:transparent;color:#e74c3c;border:1px solid #e74c3c";
+          btnDelete.textContent = "🗑 Delete";
+          btnDelete.addEventListener("click", async () => {
+            if (!confirm("Delete this created exam?")) return;
+            setWarningBannerVisible(false, "");
+            await deleteExam(exam.id);
+            const noneState = { status: "none", exam: null };
+            currentExamState = noneState;
+            renderLeftPanelForState("none", null);
+            renderCurrentExamCard(noneState);
+            await loadPreviousExams(true);
+          });
+
+          currentExamActionsEl.appendChild(btnStart);
+          currentExamActionsEl.appendChild(btnDelete);
+        }
+        if (status === "active") {
+          const btnEnd = document.createElement("button");
+          btnEnd.className = "btn";
+          btnEnd.style.cssText = "background:#e74c3c;color:#fff;font-weight:bold;width:100%";
+          btnEnd.textContent = "■ End Exam";
+          btnEnd.addEventListener("click", async () => {
+            if (!confirm("End this active exam?")) return;
+            setWarningBannerVisible(false, "");
+            ensureLiveDashboardView();
+            await endExam(exam.id);
+            await loadPreviousExams(true);
+            const noneState = { status: "none", exam: null };
+            currentExamState = noneState;
+            renderLeftPanelForState("none", null);
+            renderCurrentExamCard(noneState);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          currentExamActionsEl.appendChild(btnEnd);
+        }
+      }
+
+      async function startExam(examId) {
+        const res = await fetch(API_BASE + "/api/exam/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ exam_id: examId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+
+      async function endExam(examId) {
+        const res = await fetch(API_BASE + "/api/exam/end", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ exam_id: examId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+
+      async function deleteExam(examId) {
+        const res = await fetch(API_BASE + `/api/exam/${examId}`, { method: "DELETE" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+
+      async function loadCurrentExam() {
+        const resp = await fetchJson(API_BASE + "/api/exam/current");
+        const exam = resp?.exam || null;
+        const status = exam?.status || "none";
+
+        currentExamState = { status, exam };
+        if (status === "active") {
+          ensureLiveDashboardView();
+        }
+        updateKpiLabels();
+        renderLeftPanelForState(status, exam);
+        renderCurrentExamCard(currentExamState);
+        pollStudentStatus().catch(() => {});
+      }
+
+      async function loadPreviousExams(force = false) {
+        const now = Date.now();
+        if (!force && now - lastPreviousFetchAt < 5000) return;
+        lastPreviousFetchAt = now;
+
+        const resp = await fetchJson(API_BASE + "/api/exam/history");
+        prevExamsAllLoaded = Array.isArray(resp?.exams) ? resp.exams : [];
+        if (force) prevExamsShownCount = 8;
+        renderPreviousExamsList();
+      }
+
+      function renderPreviousExamsList() {
+        previousExamsListEl.innerHTML = "";
+
+        if (prevExamsAllLoaded.length === 0) {
+          previousExamsEmptyEl.style.display = "block";
+          return;
+        }
+        previousExamsEmptyEl.style.display = "none";
+
+        const toShow = prevExamsAllLoaded.slice(0, prevExamsShownCount);
+        const newTopId = prevExamsAllLoaded[0]?.id || null;
+
+        const listWrap = document.createElement("div");
+        listWrap.className = "prev-exam-list-wrap";
+
+        for (const ex of toShow) {
+          const modes = ex.modes || [];
+          const modeBadges = modes
+            .map((m) => {
+              return `<span class="badge" style="font-size:10px;padding:2px 6px">[${modeBadgeLabel(m)}]</span>`;
+            })
+            .join("");
+
+          const row = document.createElement("div");
+          row.className = "prev-exam-row";
+          row.id = "prevExam_" + ex.id;
+          row.innerHTML = `
+            <div class="prev-exam-id-name" title="${escapeHtml(ex.exam_name || "-")}">#${ex.id} ${escapeHtml(ex.exam_name || "-")}</div>
+            <div class="prev-exam-mode-badges">${modeBadges}</div>
+            <div class="prev-exam-times">${fmtTime(ex.started_at)} → ${fmtTime(ex.ended_at)}</div>
+            <div class="prev-exam-alert-count">${ex.total_alerts || 0} alerts</div>
+            <button class="btn-report-icon" title="View Report" data-view-report="${ex.id}">📋</button>
+          `;
+          row.querySelector(`[data-view-report="${ex.id}"]`).addEventListener("click", () => viewArchivedExam(ex.id));
+          listWrap.appendChild(row);
+        }
+
+        previousExamsListEl.appendChild(listWrap);
+
+        if (prevExamsAllLoaded.length > prevExamsShownCount) {
+          const moreEl = document.createElement("div");
+          moreEl.className = "prev-exams-load-more";
+          moreEl.innerHTML = `Showing ${prevExamsShownCount} of ${prevExamsAllLoaded.length} exams — <button>Load more</button>`;
+          moreEl.querySelector("button").addEventListener("click", () => {
+            prevExamsShownCount += 8;
+            renderPreviousExamsList();
+          });
+          previousExamsListEl.appendChild(moreEl);
+        }
+
+        if (newTopId && newTopId !== lastTopEndedExamId) {
+          const topEl = document.getElementById("prevExam_" + newTopId);
+          if (topEl) {
+            topEl.classList.add("flash-archived");
+            setTimeout(() => topEl.classList.remove("flash-archived"), 1800);
+          }
+          lastTopEndedExamId = newTopId;
+        }
+      }
+
+      async function viewArchivedExam(examId) {
+        if (currentExamState?.status === "active") {
+          const ok = confirm(
+            "An exam is live right now. View this past report anyway? (Live alerts will be hidden until you click Return to Live.)"
+          );
+          if (!ok) return;
+        }
+        archivedExamId = examId;
+        setArchivedBanner(examId);
+      }
+
+      function setArchivedBanner(examId) {
+        const nameEl = document.querySelector("#prevExam_" + examId + " .prev-exam-id-name");
+        const text = nameEl ? nameEl.textContent : String(examId);
+        archiveExamNameEl.textContent = text;
+        archiveBannerEl.style.display = "flex";
+      }
+
+      function returnToLive() {
+        archivedExamId = null;
+        archiveBannerEl.style.display = "none";
+        archiveExamNameEl.textContent = "";
+        // Collapse all inline reports
+        document.querySelectorAll(".report-inline").forEach((el) => {
+          el.style.display = "none";
+        });
+      }
+
+      /** Live exam: show all current alerts (not an old exam archive or stale source chips). */
+      function ensureLiveDashboardView() {
+        returnToLive();
+        selectedSources = new Set();
+      }
+
+      function updateKpiLabels() {
+        const live = currentExamState?.status === "active";
+        if (kpiTotalLabelEl) {
+          kpiTotalLabelEl.textContent = live
+            ? "Alerts this exam"
+            : "Total alerts (all time)";
+        }
+        if (kpiShownLabelEl) {
+          kpiShownLabelEl.textContent = live ? "Shown this exam" : "Shown in feed";
+        }
+      }
+
+      /** Zero the on-screen feed immediately when a new exam session starts. */
+      function resetAlertFeedUi() {
+        lastAlertsFeed = [];
+        lastAlertsLive = [];
+        if (kpiTotalEl) kpiTotalEl.textContent = "0";
+        if (kpiShownEl) kpiShownEl.textContent = "0";
+        if (feedEl) feedEl.innerHTML = "";
+        if (feedEmptyEl) feedEmptyEl.style.display = "block";
+        if (sourceChipsEl) sourceChipsEl.innerHTML = "";
+        selectedSources = new Set();
+        alertsExpanded = false;
+        render();
+      }
+
+      function syncSourceFilterToAlerts(alerts) {
+        if (selectedSources.size === 0 || !alerts?.length) return;
+        const present = new Set(alerts.map((a) => String(a.source)));
+        let any = false;
+        for (const s of selectedSources) {
+          if (present.has(s)) {
+            any = true;
+            break;
+          }
+        }
+        if (!any) selectedSources = new Set();
+      }
+
+      btnReturnToLiveEl.addEventListener("click", returnToLive);
+
+      let historyVisible = false;
+      const btnToggleHistory = document.getElementById("btnToggleHistory");
+      const previousExamsBodyEl2 = document.getElementById("previousExamsBody");
+      btnToggleHistory?.addEventListener("click", () => {
+        historyVisible = !historyVisible;
+        previousExamsBodyEl2.style.display = historyVisible ? "block" : "none";
+        btnToggleHistory.textContent = historyVisible ? "Hide" : "Show";
+        if (historyVisible) loadPreviousExams().catch(() => {});
+      });
+
+      async function submitExamFromWizard() {
+        setWarningBannerVisible(false, "");
+        wizardBtnNext.disabled = true;
+        try {
+          const examName = String(wizardExamName?.value || "").trim();
+          const modes = getWizardSelectedModes();
+          const res = await fetch(API_BASE + "/api/exam/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: examName, modes }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (res.status === 409 && data?.error === "exam_exists") {
+              closeExamWizard();
+              setWarningBannerVisible(
+                true,
+                `⚠ An exam already exists: ${data?.exam_name || "previous exam"}. End or delete it first.`
+              );
+              btnGoToExam.onclick = async () => {
+                setWarningBannerVisible(false, "");
+                await loadCurrentExam().catch(() => {});
+                document.getElementById("currentExamCard")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              };
+              return;
+            }
+            throw new Error(data?.error || `HTTP ${res.status}`);
+          }
+          closeExamWizard();
+          await loadCurrentExam().catch(() => {});
+        } catch (e) {
+          wizardErrorEl.textContent = e?.message || String(e);
+          wizardErrorEl.style.display = "block";
+        } finally {
+          wizardBtnNext.disabled = false;
+        }
+      }
+
+      async function bootExamPanels() {
+        try {
+          await loadCurrentExam();
+          loadPreviousExams().catch(() => {});
+          // Sync exam state every 3 seconds.
+          setInterval(() => loadCurrentExam().catch(() => {}), 3000);
+          // Refresh previous exams occasionally (history is immutable after ended).
+          setInterval(() => loadPreviousExams().catch(() => {}), 10000);
+        } catch (_) {}
+      }
+
+      // Fetch helpers used by both the exam panels and feed.
+      async function fetchJson(url) {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          const text = await res.text().catch(() => "");
+          console.warn("[ExamShield] HTTP error", url, res.status, text.slice(0, 400));
+          throw new Error(`HTTP ${res.status} for ${url}${text ? ": " + text.slice(0, 200) : ""}`);
+        }
+        return res.json();
+      }
+
+      function severityClass(severity) {
+        const s = String(severity || "").toLowerCase();
+        if (s === "critical") return "s-danger";
+        if (s === "high") return "s-warning";
+        if (s === "medium") return "s-caution";
+        return "";
+      }
+
+      function comboSeverityClass(badgeCls) {
+        if (badgeCls === "alert-phone")      return "s-danger";
+        if (badgeCls === "alert-tab-switch") return "s-warning";
+        if (badgeCls === "alert-forbidden")  return "s-warning";
+        if (badgeCls === "alert-copy-paste") return "s-caution";
+        if (badgeCls === "alert-screenshot") return "s-caution";
+        if (badgeCls === "alert-info")       return "";
+        return "";
+      }
+
+      function formatSourceLabel(source) {
+        const s = String(source || "").trim().toLowerCase();
+        if (s === "cctv") return "CCTV";
+        if (s === "mobile_stream") return "Mobile camera";
+        if (s === "mobile_monitor") return "Mobile (on-device)";
+        if (s === "screen" || s === "screen_monitor" || s === "screen_monitoring") return "Screen monitor";
+        if (s === "online_monitor" || s === "os_monitor") return "Screen / OS monitor";
+        if (s === "detector") return "AI detector";
+        if (s === "webcam" || s === "camera") return "Webcam";
+        return source || "-";
+      }
+
+      function classifyAlert(alert) {
+        const type = String(alert.type || "").toLowerCase();
+        const severity = String(alert.severity || "").toLowerCase();
+
+        // Info / system events (blue)
+        if (type === "student_offline" || severity === "info") {
+          return { badge: "OFFLINE", cls: "alert-info" };
+        }
+
+        if (type === "cheating_detected" || type.includes("cheating")) {
+          return { badge: "CCTV", cls: "alert-phone" };
+        }
+
+        // Phone / physical device detection (red)
+        if (type === "phone" || type === "mobile_device" || type.includes("phone") || type.includes("smartwatch") ||
+            type.includes("earphone") || type.includes("ble_device")) {
+          return { badge: "PHONE / DEVICE", cls: "alert-phone" };
+        }
+        // Screenshot attempts (purple)
+        if (type.includes("screenshot") || type.includes("print screen") || type.includes("print_screen")) {
+          return { badge: "SCREENSHOT", cls: "alert-screenshot" };
+        }
+        // Paste / copy-paste sequences (yellow) — checked before "forbidden" so
+        // "Paste detected (outside exam page)" doesn't fall into the forbidden bucket
+        if (type === "copy_paste" || type.includes("paste") || type.includes("copy") || type.includes("clipboard")) {
+          return { badge: "COPY / PASTE", cls: "alert-copy-paste" };
+        }
+        // Forbidden app or URL (orange)
+        if (type.includes("forbidden") || type.includes("banned")) {
+          return { badge: "FORBIDDEN", cls: "alert-forbidden" };
+        }
+        // Tab switch / window switch / away from exam / URL navigation (orange)
+        if (type === "tab_switch" || type.includes("tab") || type.includes("window") ||
+            type.includes("switching") || type.includes("away") || type.includes("url") || type.includes("browser")) {
+          return { badge: "TAB / WINDOW", cls: "alert-tab-switch" };
+        }
+        // Severity-based fallback so alerts are never all grey
+        if (severity === "critical") return { badge: "CRITICAL", cls: "alert-phone" };
+        if (severity === "high")     return { badge: "HIGH",     cls: "alert-tab-switch" };
+        if (severity === "medium")   return { badge: "MEDIUM",   cls: "alert-copy-paste" };
+        return { badge: "ALERT", cls: "" };
+      }
+
+      function shouldIncludeAlert(alert) {
+        if (!alert) return false;
+        if (selectedSources.size === 0) return true; // All
+        return selectedSources.has(String(alert.source));
+      }
+
+      function rebuildSourceChips(countsBySource) {
+        // countsBySource: { [source]: number }
+        sourceChipsEl.innerHTML = "";
+        if (!countsBySource || Object.keys(countsBySource).length === 0) return;
+
+        const sources = Object.keys(countsBySource).sort((a, b) => {
+          return (countsBySource[b] || 0) - (countsBySource[a] || 0);
+        });
+
+        // "All sources" chip.
+        const allChip = document.createElement("label");
+        allChip.className = "chip" + (selectedSources.size === 0 ? " active" : "");
+        allChip.title = "Show all sources";
+        allChip.innerHTML = `
+          <input type="checkbox" id="chip_all" ${selectedSources.size === 0 ? "checked" : ""} />
+          All
+          <span class="count">${Object.values(countsBySource).reduce((a,b)=>a+(b||0),0)}</span>
+        `;
+        allChip.addEventListener("click", (e) => {
+          e.preventDefault();
+          selectedSources = new Set();
+          rebuildSourceChips(countsBySource);
+          render(); // rerender using already fetched alerts
+        });
+        sourceChipsEl.appendChild(allChip);
+
+        for (const src of sources) {
+          const count = countsBySource[src] || 0;
+          const chip = document.createElement("label");
+          const isActive = selectedSources.has(src);
+          chip.className = "chip" + (isActive ? " active" : "");
+          chip.innerHTML = `
+            <input type="checkbox" data-source="${src}" ${isActive ? "checked" : ""} />
+            ${src}
+            <span class="count">${count}</span>
+          `;
+          chip.addEventListener("click", (e) => {
+            e.preventDefault();
+            // Toggle selection.
+            if (selectedSources.has(src)) selectedSources.delete(src);
+            else selectedSources.add(src);
+            rebuildSourceChips(countsBySource);
+            render();
+          });
+          sourceChipsEl.appendChild(chip);
+        }
+      }
+
+      const FEED_INITIAL = 5;
+      let alertsExpanded = false;
+
+      function renderAlertRow(alert) {
+        const { badge, cls } = classifyAlert(alert);
+        const sevCls = comboSeverityClass(cls);
+        const confidence = fmtConfidence(alert.confidence);
+        const imageHtml = alert.image_url
+          ? `<div class="alert-evidence-block">
+              <div class="alert-evidence-label">Photo Evidence of the truth</div>
+              <a href="${alert.image_url}" target="_blank" rel="noopener">
+                <img src="${alert.image_url}" class="alert-thumb" alt="Photo Evidence of the truth" loading="lazy">
+              </a>
+             </div>`
+          : "";
+        const title = escapeHtml(alert.display_title || alert.type || "-");
+        const tierRaw = String(alert.display_severity_tier || "").toUpperCase();
+        const tierCls =
+          tierRaw === "CRITICAL" ? "t-critical" : tierRaw === "HIGH" ? "t-high" : "t-warning";
+        const tierChip = tierRaw
+          ? `<span class="badge display-tier ${tierCls}">${escapeHtml(tierRaw)}</span>`
+          : "";
+        const desc = alert.display_description ? escapeHtml(alert.display_description) : "";
+        const action = alert.display_action ? escapeHtml(alert.display_action) : "";
+        const timeLine = alert.display_time_local
+          ? escapeHtml(alert.display_time_local)
+          : fmtTime(alert.created_at);
+        const row = document.createElement("div");
+        row.className = "alert-row";
+        row.innerHTML = `
+          <div class="alert-main">
+            <div class="alert-headline">
+              <span class="badge ${cls}">${badge}</span>
+              <span class="alert-title">${title}</span>
+              ${tierChip}
+            </div>
+            <div class="meta readable-alert-meta">
+              <span><b>Student:</b> ${escapeHtml(alert.student_id || "-")}</span>
+              <span><b>Source:</b> ${escapeHtml(formatSourceLabel(alert.source))}</span>
+              ${desc ? `<span>${desc}</span>` : ""}
+              ${action ? `<span><b>Suggested follow-up:</b> ${action}</span>` : ""}
+            </div>
+            ${imageHtml}
+          </div>
+          <div class="right-meta">
+            <div class="severity ${sevCls}">${escapeHtml(alert.severity || "-")}</div>
+            <div class="confidence">Confidence: ${confidence}</div>
+            <div class="confidence">Time: ${timeLine}</div>
+          </div>
+        `;
+        return row;
+      }
+
+      function renderFeed(alerts) {
+        feedEl.innerHTML = "";
+        const filtered = alerts.filter(shouldIncludeAlert);
+
+        kpiShownEl.textContent = String(filtered.length);
+        feedEmptyEl.style.display = filtered.length === 0 ? "block" : "none";
+        if (filtered.length === 0) return;
+
+        const visible = alertsExpanded ? filtered : filtered.slice(0, FEED_INITIAL);
+        for (const alert of visible) {
+          feedEl.appendChild(renderAlertRow(alert));
+        }
+
+        const remaining = filtered.length - FEED_INITIAL;
+        if (filtered.length > FEED_INITIAL) {
+          const btn = document.createElement("button");
+          btn.className = "feed-more-btn";
+          btn.textContent = alertsExpanded
+            ? "Show less ↑"
+            : `Show ${remaining} more alert${remaining !== 1 ? "s" : ""} ↓`;
+          btn.addEventListener("click", () => {
+            alertsExpanded = !alertsExpanded;
+            renderFeed(alerts);
+          });
+          feedEl.appendChild(btn);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function renderStudentTable(alerts) {
+        studentRowsEl.innerHTML = "";
+        const filtered = alerts.filter(shouldIncludeAlert);
+
+        if (filtered.length === 0) {
+          studentEmptyEl.style.display = "block";
+          return;
+        }
+        studentEmptyEl.style.display = "none";
+
+        // Group by student_id.
+        const byStudent = new Map();
+        for (const a of filtered) {
+          const sid = String(a.student_id || "").trim() || "(unknown)";
+          const entry = byStudent.get(sid) || {
+            sid,
+            count: 0,
+            typeCounts: new Map(),
+            severityRank: { critical: 3, high: 2, medium: 1, low: 0 },
+            topSeverity: null,
+            confidenceSum: 0,
+            confidenceN: 0,
+          };
+          entry.count += 1;
+          entry.typeCounts.set(String(a.type || "-"), (entry.typeCounts.get(String(a.type || "-")) || 0) + 1);
+
+          const sev = String(a.severity || "").toLowerCase();
+          const rank = entry.severityRank[sev] ?? -1;
+          const currentRank = entry.topSeverity ? (entry.severityRank[String(entry.topSeverity).toLowerCase()] ?? -1) : -1;
+          if (rank > currentRank) entry.topSeverity = a.severity || "-";
+
+          const c = Number(a.confidence);
+          if (!Number.isNaN(c)) {
+            entry.confidenceSum += c;
+            entry.confidenceN += 1;
+          }
+          byStudent.set(sid, entry);
+        }
+
+        const rows = Array.from(byStudent.values()).sort((a, b) => b.count - a.count);
+
+        for (const r of rows) {
+          let topType = "-";
+          let topTypeCount = -1;
+          for (const [t, c] of r.typeCounts.entries()) {
+            if (c > topTypeCount) {
+              topTypeCount = c;
+              topType = t;
+            }
+          }
+
+          const avgConfidence = r.confidenceN > 0 ? (r.confidenceSum / r.confidenceN) : null;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>
+              <b>${escapeHtml(r.sid)}</b>
+            </td>
+            <td><b>${r.count}</b></td>
+            <td>${escapeHtml(topType)}<span class="small">${topTypeCount}x</span></td>
+            <td>${escapeHtml(r.topSeverity || "-")}</td>
+            <td>${avgConfidence === null ? "-" : fmtConfidence(avgConfidence)}</td>
+          `;
+          studentRowsEl.appendChild(tr);
+        }
+      }
+
+      function render() {
+        renderFeed(lastAlertsFeed);
+        renderStudentTable(lastAlertsLive);
+      }
+
+      function fmtLocalTime(isoStr) {
+        if (!isoStr) return "-";
+        try {
+          return new Date(isoStr).toLocaleTimeString();
+        } catch (_) { return isoStr; }
+      }
+
+      function fmtRelative(isoStr) {
+        if (!isoStr) return "never";
+        try {
+          const diff = Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000);
+          if (diff < 5) return "just now";
+          if (diff < 60) return `${diff}s ago`;
+          if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+          return `${Math.floor(diff / 3600)}h ago`;
+        } catch (_) { return "-"; }
+      }
+
+      function makeStudentCard(s, isUnknown = false) {
+        const isOnline = s.status === "online";
+        const card = document.createElement("div");
+        card.className = `student-card-compact${isOnline ? " online-highlight" : " offline"}${isUnknown ? " unknown" : ""}`;
+
+        const dot = document.createElement("div");
+        dot.className = `status-dot ${isOnline ? "online" : "offline"}`;
+
+        const statusEl = document.createElement("div");
+        statusEl.className = `student-status-text ${isOnline ? "online" : "offline"}`;
+        statusEl.textContent = isOnline ? "Online" : "Offline";
+
+        const idEl = document.createElement("div");
+        idEl.className = "student-id";
+        idEl.textContent = s.student_id;
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "student-name";
+        nameEl.textContent = s.name || (isUnknown ? "Unknown" : "—");
+
+        card.appendChild(dot);
+        card.appendChild(statusEl);
+        card.appendChild(idEl);
+        card.appendChild(nameEl);
+        return card;
+      }
+
+      function isExamLive() {
+        return currentExamState?.status === "active";
+      }
+
+      function renderStudentListInactive(rosterCount) {
+        if (!studentCardListEl) return;
+        studentCardListEl.innerHTML = "";
+        if (statusEmptyEl) statusEmptyEl.style.display = "none";
+        if (statusInactiveExamEl) statusInactiveExamEl.style.display = "flex";
+        if (inactiveRosterCountEl) inactiveRosterCountEl.textContent = String(rosterCount ?? 0);
+        if (statusOnlineCountEl) statusOnlineCountEl.textContent = "";
+      }
+
+      function renderStudentList(students, unknown = []) {
+        if (!studentCardListEl) return;
+
+        if (!isExamLive()) {
+          const rosterCount = (students || []).length;
+          renderStudentListInactive(rosterCount);
+          return;
+        }
+
+        if (statusInactiveExamEl) statusInactiveExamEl.style.display = "none";
+        studentCardListEl.innerHTML = "";
+
+        const hasAny = (students && students.length > 0) || (unknown && unknown.length > 0);
+        if (!hasAny) {
+          if (statusEmptyEl) statusEmptyEl.style.display = "flex";
+          if (statusOnlineCountEl) statusOnlineCountEl.textContent = "";
+          return;
+        }
+        if (statusEmptyEl) statusEmptyEl.style.display = "none";
+
+        const onlineCount = (students || []).filter(s => s.status === "online").length;
+        const total = (students || []).length;
+        if (statusOnlineCountEl)
+          statusOnlineCountEl.textContent = `${onlineCount} / ${total} online`;
+
+        const sorted = [...(students || [])].sort((a, b) => {
+          if (a.status !== b.status) return a.status === "online" ? -1 : 1;
+          return (a.name || a.student_id).localeCompare(b.name || b.student_id);
+        });
+
+        for (const s of sorted) {
+          studentCardListEl.appendChild(makeStudentCard(s, false));
+        }
+
+        if (unknown && unknown.length > 0) {
+          const section = document.createElement("div");
+          section.className = "unknown-section";
+
+          const label = document.createElement("div");
+          label.className = "unknown-section-label";
+          label.innerHTML = `⚠️ Unknown Students (${unknown.length})`;
+          section.appendChild(label);
+
+          for (const s of unknown) {
+            section.appendChild(makeStudentCard(s, true));
+          }
+          studentCardListEl.appendChild(section);
+        }
+      }
+
+      let studentStatusFirstLoad = true;
+
+      async function pollStudentStatus() {
+        const live = isExamLive();
+        if (!live) {
+          studentStatusFirstLoad = false;
+          try {
+            const res = await fetch(`${API_BASE}/api/students`);
+            if (!res.ok) return;
+            const data = await res.json();
+            renderStudentList(data.students || [], data.unknown || []);
+          } catch (_) {}
+          return;
+        }
+
+        if (statusInactiveExamEl) statusInactiveExamEl.style.display = "none";
+        if (studentStatusFirstLoad && studentCardListEl) {
+          studentCardListEl.innerHTML = "";
+          for (let i = 0; i < 8; i++) {
+            const sk = document.createElement("div");
+            sk.className = "skeleton";
+            sk.style.minHeight = "72px";
+            studentCardListEl.appendChild(sk);
+          }
+          if (statusEmptyEl) statusEmptyEl.style.display = "none";
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/students`);
+          if (!res.ok) return;
+          const data = await res.json();
+          studentStatusFirstLoad = false;
+          renderStudentList(data.students || [], data.unknown || []);
+        } catch (_) {}
+      }
+
+      // ── Class Setup Modal ───────────────────────────────────────────────
+      let parsedCsvData = null;
+
+      function openClassModal() {
+        if (classModalEl) classModalEl.style.display = "flex";
+        if (modalErrorEl) { modalErrorEl.style.display = "none"; modalErrorEl.textContent = ""; }
+        if (csvErrorEl)   { csvErrorEl.style.display = "none"; csvErrorEl.textContent = ""; }
+        if (csvFileNameEl) csvFileNameEl.textContent = "";
+        parsedCsvData = null;
+      }
+
+      function closeClassModal() {
+        if (classModalEl) classModalEl.style.display = "none";
+      }
+
+      btnResetClass?.addEventListener("click", openClassModal);
+      linkSetupClass?.addEventListener("click", (e) => { e.preventDefault(); openClassModal(); });
+      btnModalCancel?.addEventListener("click", closeClassModal);
+
+      // Show/hide CSV upload area when "custom" radio is selected
+      classModalEl?.querySelectorAll("input[name=classType]").forEach(radio => {
+        radio.addEventListener("change", () => {
+          if (csvUploadArea) csvUploadArea.style.display = radio.value === "custom" ? "block" : "none";
+        });
+      });
+
+      // CSV file pick
+      csvDropZone?.addEventListener("click", () => csvFileInput?.click());
+      csvFileInput?.addEventListener("change", () => {
+        const file = csvFileInput.files?.[0];
+        if (!file) return;
+        if (csvFileNameEl) csvFileNameEl.textContent = file.name;
+        if (csvErrorEl) { csvErrorEl.style.display = "none"; csvErrorEl.textContent = ""; }
+        parsedCsvData = null;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            parsedCsvData = parseCsv(e.target.result);
+            if (csvErrorEl) {
+              csvErrorEl.style.display = "block";
+              csvErrorEl.style.color = "#22c55e";
+              csvErrorEl.textContent = `✓ ${parsedCsvData.length} students parsed`;
+            }
+          } catch (err) {
+            parsedCsvData = null;
+            if (csvErrorEl) { csvErrorEl.style.display = "block"; csvErrorEl.style.color = "#ef4444"; csvErrorEl.textContent = err.message; }
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function parseCsv(text) {
+        const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) throw new Error("CSV must have a header row and at least one student.");
+        const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+        const idIdx   = headers.indexOf("student_id");
+        const nameIdx = headers.indexOf("name");
+        const majorIdx = headers.indexOf("major");
+        if (idIdx === -1)   throw new Error("CSV missing 'student_id' column.");
+        if (nameIdx === -1) throw new Error("CSV missing 'name' column.");
+        const rows = [];
+        const seen = new Set();
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",").map(c => c.trim());
+          const sid  = cols[idIdx]   || "";
+          const name = cols[nameIdx] || "";
+          const major = majorIdx >= 0 ? (cols[majorIdx] || "") : "";
+          if (!sid)  throw new Error(`Row ${i + 1}: student_id is empty.`);
+          if (!name) throw new Error(`Row ${i + 1}: name is empty.`);
+          if (seen.has(sid)) throw new Error(`Duplicate student_id: ${sid}`);
+          seen.add(sid);
+          rows.push({ student_id: sid, name, major });
+        }
+        if (rows.length > 100) throw new Error("Max 100 students allowed per upload.");
+        return rows;
+      }
+
+      btnModalInit?.addEventListener("click", async () => {
+        const selected = classModalEl?.querySelector("input[name=classType]:checked");
+        if (!selected) {
+          if (modalErrorEl) { modalErrorEl.style.display = "block"; modalErrorEl.textContent = "Please choose a class type."; }
+          return;
+        }
+        const classType = selected.value;
+
+        if (classType === "custom" && !parsedCsvData) {
+          if (modalErrorEl) { modalErrorEl.style.display = "block"; modalErrorEl.textContent = "Please upload and parse a CSV file first."; }
+          return;
+        }
+
+        btnModalInit.disabled = true;
+        btnModalInit.textContent = "Initializing…";
+        if (modalErrorEl) { modalErrorEl.style.display = "none"; }
+
+        try {
+          await applyClassToServer(classType, parsedCsvData);
+          closeClassModal();
+          await pollStudentStatus();
+        } catch (err) {
+          if (modalErrorEl) { modalErrorEl.style.display = "block"; modalErrorEl.textContent = "Network error: " + err.message; }
+        } finally {
+          btnModalInit.disabled = false;
+          btnModalInit.textContent = "Initialize →";
+        }
+      });
+
+      // Close modal on backdrop click
+      classModalEl?.addEventListener("click", (e) => { if (e.target === classModalEl) closeClassModal(); });
+
+      async function pollOnce() {
+        topErrorEl.style.display = "none";
+        topErrorEl.textContent = "";
+
+        const now = new Date();
+        lastUpdatedEl.textContent = "Updating…";
+
+        const examActive = currentExamState?.status === "active";
+        const activeExamId = examActive ? currentExamState?.exam?.id : null;
+        if (examActive && archivedExamId != null) {
+          ensureLiveDashboardView();
+        }
+
+        // During a live exam, scope feed to this exam + legacy rows with no exam_id.
+        let feedAlertsUrl = `${API_BASE}/api/alerts?limit=200`;
+        let feedStatsUrl = `${API_BASE}/api/stats`;
+        if (archivedExamId != null) {
+          feedAlertsUrl = `${API_BASE}/api/alerts?exam_id=${archivedExamId}&include_unassigned=1&limit=200`;
+          feedStatsUrl = `${API_BASE}/api/stats?exam_id=${archivedExamId}&include_unassigned=1`;
+        } else if (activeExamId != null) {
+          feedAlertsUrl = `${API_BASE}/api/alerts?exam_id=${activeExamId}&include_unassigned=1&limit=200`;
+          feedStatsUrl = `${API_BASE}/api/stats?exam_id=${activeExamId}&include_unassigned=1`;
+        }
+
+        const liveAlertsUrl = `${API_BASE}/api/alerts?limit=200`;
+
+        const [liveAlertsResp, feedAlertsResp, statsResp] = await Promise.all([
+          fetchJson(liveAlertsUrl),
+          fetchJson(feedAlertsUrl),
+          fetchJson(feedStatsUrl),
+        ]);
+
+        lastAlertsLive = Array.isArray(liveAlertsResp?.alerts) ? liveAlertsResp.alerts : [];
+        lastAlertsFeed = Array.isArray(feedAlertsResp?.alerts) ? feedAlertsResp.alerts : [];
+        syncSourceFilterToAlerts(lastAlertsFeed);
+
+        lastStats = statsResp || null;
+        const total = Number(lastStats?.total || 0);
+        kpiTotalEl.textContent = String(total);
+
+        const countsBySource = lastStats?.counts_by_source || null;
+        if (countsBySource) {
+          const priorSelection = new Set(selectedSources);
+          rebuildSourceChips(countsBySource);
+          if (priorSelection.size > 0) {
+            selectedSources = priorSelection;
+            rebuildSourceChips(countsBySource);
+          }
+        }
+
+        render();
+        lastUpdatedEl.textContent = "Last updated: " + now.toLocaleTimeString();
+
+      }
+
+      async function start() {
+        try {
+          // Boot exam panels (current exam sync every 3s, previous list fetches, etc.).
+          await bootExamPanels();
+          updateKpiLabels();
+        } catch (_) {}
+
+        try {
+          await pollOnce();
+        } catch (e) {
+          topErrorEl.style.display = "block";
+          topErrorEl.textContent = "Failed to load API: " + (e?.message || String(e));
+          lastUpdatedEl.textContent = "Update failed";
+        }
+
+        setInterval(async () => {
+          try {
+            await pollOnce();
+          } catch (e) {
+            topErrorEl.style.display = "block";
+            topErrorEl.textContent = "Polling error: " + (e?.message || String(e));
+            lastUpdatedEl.textContent = "Polling failed";
+          }
+        }, POLL_MS);
+
+        // Poll student status independently on the same interval.
+        await pollStudentStatus();
+        setInterval(() => pollStudentStatus(), POLL_MS);
+
+        // Show setup modal only when idle (do not block the live dashboard).
+        try {
+          const st = currentExamState?.status || "none";
+          if (st !== "active" && st !== "created") {
+            const res = await fetch(`${API_BASE}/api/students`);
+            const data = await res.json();
+            if (!data.students || data.students.length === 0) openClassModal();
+          }
+        } catch (_) {}
+      }
+
+      start();
+    </script>
+
+    <!-- Mobile Monitor Socket.IO integration -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+      (function () {
+        const mobileFeeds = document.getElementById('mobileFeeds');
+        const mobileFeedsEmpty = document.getElementById('mobileFeedsEmpty');
+
+        const sock = io({ transports: ['websocket', 'polling'] });
+
+        sock.on('mobile_frame_update', ({ student_id, frame }) => {
+          mobileFeedsEmpty.style.display = 'none';
+          let card = document.getElementById('mfeed-' + student_id);
+          if (!card) {
+            card = document.createElement('div');
+            card.id = 'mfeed-' + student_id;
+            card.style.cssText = 'background:#1e2d3d;border-radius:8px;padding:10px;border:1px solid rgba(0,217,255,.3)';
+            card.innerHTML = `
+              <div style="color:#00d9ff;font-weight:700;font-size:13px;margin-bottom:6px">Student ${student_id}</div>
+              <img id="mimg-${student_id}" style="width:100%;border-radius:4px">
+              <div style="color:#aaa;font-size:11px;margin-top:4px">Mobile camera</div>`;
+            mobileFeeds.appendChild(card);
+          }
+          const img = document.getElementById('mimg-' + student_id);
+          if (img && !img.dataset.annotatedActive) {
+            img.src = frame;
+          }
+        });
+
+        sock.on('mobile_ai_preview', ({ student_id, frame }) => {
+          if (!student_id || !frame) return;
+          mobileFeedsEmpty.style.display = 'none';
+          let card = document.getElementById('mfeed-' + student_id);
+          if (!card) {
+            card = document.createElement('div');
+            card.id = 'mfeed-' + student_id;
+            card.style.cssText = 'background:#1e2d3d;border-radius:8px;padding:10px;border:1px solid rgba(0,217,255,.3)';
+            card.innerHTML = `
+              <div style="color:#00d9ff;font-weight:700;font-size:13px;margin-bottom:6px">Student ${student_id}</div>
+              <img id="mimg-${student_id}" style="width:100%;border-radius:4px">
+              <div style="color:#aaa;font-size:11px;margin-top:4px">Mobile camera (AI overlay)</div>`;
+            mobileFeeds.appendChild(card);
+          }
+          const img = document.getElementById('mimg-' + student_id);
+          if (img) {
+            img.dataset.annotatedActive = '1';
+            img.src = frame;
+          }
+        });
+
+        sock.on('new_mobile_alert', () => {
+          if (typeof pollOnce === 'function') pollOnce();
+        });
+
+        sock.on('dashboard_new_alert', () => {
+          if (typeof pollOnce === 'function') pollOnce();
+        });
+      })();
+    </script>
+  </body>
+</html>
+
